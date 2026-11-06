@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+
+# Archivos generados por Hardhat
+artifacts/
+cache/
+coverage/
+types/
+ignition/deployments/chain-31337/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Repositorio documental: la base SQLite se recrea antes de cada escenario
+# y los documentos completos o datos personales nunca se versionan (Ley N.° 29733)
+*.sqlite
+*.sqlite3
+*.db
+
+# Sistema y editor
+Thumbs.db
+.DS_Store
+.vscode/
+*.log
