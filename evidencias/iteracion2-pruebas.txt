@@ -1,0 +1,76 @@
+No contracts to compile
+
+Running Solidity tests
+
+
+Running Mocha tests
+
+
+  ControlAcceso
+    Despliegue
+      ✔ La cuenta que despliega queda como administradora (203ms)
+    RF01: registro de obras
+      ✔ Registra la obra con sus actores y emite el evento con autor y fecha
+      ✔ Asigna identificadores consecutivos y permite una misma cuenta en varias obras (41ms)
+      ✔ Rechaza un código de obra vacío (39ms)
+      ✔ Rechaza un código de obra ya registrado (39ms)
+      ✔ Rechaza la dirección cero en cualquier actor
+      ✔ Rechaza al administrador como actor de una obra
+      ✔ Rechaza una misma cuenta en dos roles de la obra
+    Roles por obra
+      ✔ Cada actor tiene solo su rol en la obra
+      ✔ Una cuenta sin asignar no tiene ningún rol en la obra
+      ✔ Consultar Rol.Ninguno siempre devuelve false
+      ✔ El rol en una obra no da permisos en otra
+      ✔ En una obra inexistente nadie tiene rol y su consulta se rechaza
+    Órgano de control
+      ✔ El administrador registra la cuenta y se emite el evento con autor y fecha
+      ✔ Rechaza una cuenta ya registrada, la dirección cero y al administrador
+      ✔ Una cuenta no registrada no es órgano de control
+    Intentos de cuentas no autorizadas
+      ✔ Ninguna otra cuenta puede registrar obras, ni siquiera los actores (63ms)
+      ✔ Ninguna otra cuenta puede registrar órganos de control
+    RNF03: inmutabilidad
+      ✔ La interfaz no expone funciones para editar o borrar registros
+      ✔ Un intento fallido de registrar de nuevo no altera la obra
+
+  NotarizacionObra
+    Despliegue
+      ✔ Queda vinculado a la capa de supervisión y a su obra, sin contrato registrado (66ms)
+      ✔ Solo el administrador puede desplegarlo
+      ✔ Rechaza una obra inexistente
+    Vínculo con la capa de supervisión
+      ✔ El administrador vincula la notarización y se emite el evento con autor y fecha
+      ✔ El vínculo no puede cambiarse (42ms)
+      ✔ Solo el administrador puede vincular
+      ✔ Rechaza una obra inexistente, una cuenta sin código y un contrato de otra obra
+      ✔ Rechaza un contrato de otra capa de supervisión (46ms)
+    RF02: registro del contrato
+      ✔ El residente registra hash, monto y plazo, y el contrato queda pendiente
+      ✔ Ninguna otra cuenta puede registrar el contrato
+      ✔ Rechaza un hash vacío, un monto cero y un plazo cero
+    RF03 y SLA-01: firmas del contrato
+      ✔ Con una o dos firmas el contrato sigue pendiente (64ms)
+      ✔ Queda vigente con las tres firmas, en cualquier orden, y emite los eventos
+      ✔ Registrar el contrato no cuenta como firma del residente
+      ✔ Una cuenta no puede firmar dos veces
+      ✔ Rechaza la firma de un documento distinto al registrado
+      ✔ No se puede firmar un contrato sin registrar
+      ✔ Rechaza firmas de cuentas sin rol en la obra, incluidas las de otra obra (65ms)
+    RF10: verificación de documentos
+      ✔ El documento original coincide con su versión notarizada (63ms)
+      ✔ Un documento alterado en un solo carácter no coincide
+      ✔ Un contrato pendiente aún no valida ningún documento
+    RNF03: inmutabilidad
+      ✔ La interfaz no expone funciones para editar o borrar registros
+      ✔ Un contrato registrado no se puede registrar de nuevo, ni pendiente ni vigente (125ms)
+      ✔ Un contrato vigente no admite más firmas
+    Separación entre obras
+      ✔ El contrato de una obra no afecta al de otra
+
+
+  45 passing (1s)
+
+
+45 passing (45 mocha)
+
