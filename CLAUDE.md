@@ -151,7 +151,7 @@ de entrega de solo construcción.
   - Solo figura quien participó de verdad. Si alguien trabajó solo, el commit lleva únicamente su nombre.
     Antes de hacer un commit, preguntar quién pilotea y si participaron ambos, salvo que ya se haya indicado.
   - Desde otra máquina o sesión, el autor se fija con `git commit --author="Nombre <correo>"`.
-  - Se mantiene la línea de coautoría de Claude en los commits que genere.
+  - Los commits no llevan línea de coautoría de Claude: solo figuran Rodrigo y Marcela.
 - **Antes de cerrar cada iteración:**
   - correr `npx hardhat test` y guardar la salida en `evidencias/`;
   - escribir el resumen en `docs/iteraciones/`.
