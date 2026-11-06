@@ -1,12 +1,15 @@
 # Dependencias
-node_modules/
+/node_modules
 
 # Archivos generados por Hardhat
-artifacts/
-cache/
-coverage/
-types/
-ignition/deployments/chain-31337/
+/artifacts
+/cache
+/coverage
+/types
+/dist
+/snapshots
+/.gas-snapshot
+/ignition/deployments/chain-31337
 
 # Secretos y configuración local
 .env
