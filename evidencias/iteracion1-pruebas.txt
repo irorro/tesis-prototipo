@@ -1,0 +1,42 @@
+No contracts to compile
+
+Running Solidity tests
+
+
+Running Mocha tests
+
+
+  ControlAcceso
+    Despliegue
+      ✔ La cuenta que despliega queda como administradora (217ms)
+    RF01: registro de obras
+      ✔ Registra la obra con sus actores y emite el evento con autor y fecha (39ms)
+      ✔ Asigna identificadores consecutivos y permite una misma cuenta en varias obras
+      ✔ Rechaza un código de obra vacío (57ms)
+      ✔ Rechaza un código de obra ya registrado (48ms)
+      ✔ Rechaza la dirección cero en cualquier actor
+      ✔ Rechaza al administrador como actor de una obra
+      ✔ Rechaza una misma cuenta en dos roles de la obra
+    Roles por obra
+      ✔ Cada actor tiene solo su rol en la obra (52ms)
+      ✔ Una cuenta sin asignar no tiene ningún rol en la obra
+      ✔ Consultar Rol.Ninguno siempre devuelve false
+      ✔ El rol en una obra no da permisos en otra
+      ✔ En una obra inexistente nadie tiene rol y su consulta se rechaza (57ms)
+    Órgano de control
+      ✔ El administrador registra la cuenta y se emite el evento con autor y fecha
+      ✔ Rechaza una cuenta ya registrada, la dirección cero y al administrador
+      ✔ Una cuenta no registrada no es órgano de control
+    Intentos de cuentas no autorizadas
+      ✔ Ninguna otra cuenta puede registrar obras, ni siquiera los actores (94ms)
+      ✔ Ninguna otra cuenta puede registrar órganos de control (71ms)
+    RNF03: inmutabilidad
+      ✔ La interfaz no expone funciones para editar o borrar registros
+      ✔ Un intento fallido de registrar de nuevo no altera la obra (47ms)
+
+
+  20 passing (926ms)
+
+
+20 passing (20 mocha)
+
