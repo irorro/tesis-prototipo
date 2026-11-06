@@ -49,5 +49,3 @@ local: sin redes públicas ni criptomoneda real.
 | `ignition/` | Módulos de despliegue |
 | `evidencias/` | Salida de las pruebas por iteración |
 | `docs/iteraciones/` | Resumen de cada iteración |
-
-El contrato `Counter` viene de la plantilla de Hardhat y solo comprueba que el entorno funciona.
