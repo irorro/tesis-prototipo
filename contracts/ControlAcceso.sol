@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.34;
 
+/// @notice Datos que todo contrato por obra expone para vincularse con la capa de supervisión.
+interface IContratoPorObra {
+    function controlAcceso() external view returns (address);
+
+    function idObra() external view returns (uint256);
+}
+
 /// @title Capa de supervisión: registro de obras y roles por obra
 /// @notice Los contratos por obra consultan aquí si una cuenta tiene el rol requerido.
 /// @dev RNF03: ninguna función edita ni borra un registro ya hecho. RNF04: las obras se
@@ -31,6 +38,7 @@ contract ControlAcceso {
     mapping(uint256 idObra => mapping(address cuenta => Rol)) private roles;
     mapping(bytes32 hashCodigo => bool) private codigosRegistrados;
     mapping(address cuenta => bool) private organosControl;
+    mapping(uint256 idObra => address) private notarizaciones;
 
     /// @notice RF01, RNF05: se registró una obra con las cuentas de sus actores.
     event ObraRegistrada(
@@ -50,6 +58,14 @@ contract ControlAcceso {
         uint256 fecha
     );
 
+    /// @notice RNF05: se vinculó a una obra su contrato de notarización.
+    event NotarizacionVinculada(
+        uint256 indexed idObra,
+        address notarizacion,
+        address indexed autor,
+        uint256 fecha
+    );
+
     error NoEsAdministrador(address cuenta);
     error CodigoObraVacio();
     error ObraYaRegistrada(string codigo);
@@ -57,6 +73,8 @@ contract ControlAcceso {
     error CuentaInvalida(address cuenta);
     error CuentasRepetidas();
     error OrganoControlYaRegistrado(address cuenta);
+    error NotarizacionYaVinculada(uint256 idObra);
+    error ContratoPorObraInvalido(address contrato);
 
     modifier soloAdministrador() {
         if (msg.sender != administrador) {
@@ -136,6 +154,34 @@ contract ControlAcceso {
         emit OrganoControlRegistrado(cuenta, msg.sender, block.timestamp);
     }
 
+    /// @notice Vincula a una obra su contrato de notarización. El vínculo no puede cambiarse (RNF03).
+    /// @dev Exige que el contrato declare esta capa de supervisión y esta obra.
+    function vincularNotarizacion(
+        uint256 idObra,
+        address notarizacion
+    ) external soloAdministrador {
+        _exigirObra(idObra);
+        if (notarizaciones[idObra] != address(0)) {
+            revert NotarizacionYaVinculada(idObra);
+        }
+        if (
+            notarizacion.code.length == 0 ||
+            IContratoPorObra(notarizacion).controlAcceso() != address(this) ||
+            IContratoPorObra(notarizacion).idObra() != idObra
+        ) {
+            revert ContratoPorObraInvalido(notarizacion);
+        }
+
+        notarizaciones[idObra] = notarizacion;
+
+        emit NotarizacionVinculada(
+            idObra,
+            notarizacion,
+            msg.sender,
+            block.timestamp
+        );
+    }
+
     /// @notice Indica si una cuenta tiene un rol en una obra. Es la consulta de los contratos por obra.
     /// @dev Devuelve false si la obra no existe o si se consulta Rol.Ninguno.
     function tieneRol(
@@ -161,10 +207,21 @@ contract ControlAcceso {
 
     /// @notice Devuelve los datos de una obra registrada.
     function obtenerObra(uint256 idObra) external view returns (Obra memory) {
+        _exigirObra(idObra);
+        return obras[idObra];
+    }
+
+    /// @notice Devuelve el contrato de notarización de una obra, o la dirección cero si no tiene.
+    function notarizacionDeObra(
+        uint256 idObra
+    ) external view returns (address) {
+        return notarizaciones[idObra];
+    }
+
+    function _exigirObra(uint256 idObra) private view {
         if (idObra == 0 || idObra > totalObras) {
             revert ObraInexistente(idObra);
         }
-        return obras[idObra];
     }
 
     function _validarActor(address cuenta) private view {

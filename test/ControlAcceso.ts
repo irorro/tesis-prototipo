@@ -389,6 +389,7 @@ describe("ControlAcceso", function () {
       expect(funcionesQueEscriben).to.deep.equal([
         "registrarObra",
         "registrarOrganoControl",
+        "vincularNotarizacion",
       ]);
     });
 
