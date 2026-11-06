@@ -156,7 +156,13 @@ de entrega de solo construcción.
   - correr `npx hardhat test` y guardar la salida en `evidencias/`;
   - escribir el resumen en `docs/iteraciones/`.
 - **Si una regla legal es ambigua**, preguntar a los autores en lugar de suponer.
-- **Mantener el alcance:**
+- **Mantener el alcance y las limitaciones (apartado 1.2.5 de la tesis):**
   - no integrar el SEACE ni INFOBRAS reales;
   - no desplegar en redes públicas;
-  - no registrar avance físico ni valorizaciones.
+  - no registrar avance físico, valorizaciones ni cuadernos de obra;
+  - cubrir solo la ejecución contractual: contrato, adicionales, prórrogas y liquidación, sin las fases previas;
+  - no instalar componentes en los servidores del GORE Cusco ni usar sus bases de datos internas;
+  - no integrar sensores, IoT ni hardware de campo: los datos los ingresan los usuarios en formato digital;
+  - usar solo información de acceso público del SEACE y casos documentados por la Contraloría;
+  - validar solo por simulación controlada, sin nodos físicos ni redes comerciales;
+  - presentarlo como modelo tecnológico: no cambia el marco legal y sus resultados se limitan a la fiscalización documental.
