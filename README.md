@@ -25,12 +25,21 @@ npm --prefix interfaz ci
 npm test
 ```
 
-Incluye las pruebas de cada contrato, del repositorio documental y las de extremo a extremo del ciclo
-contractual. Para guardar la salida como evidencia de una iteración:
+Incluye las pruebas de cada contrato, del repositorio documental, las de extremo a extremo del ciclo
+contractual y los escenarios de evaluación. Para guardar la salida como evidencia de una iteración:
 
 ```bash
 npx hardhat test > evidencias/iteracion1-pruebas.txt
 ```
+
+## Evaluación
+
+```bash
+npm run evaluar
+```
+
+Ejecuta los 16 escenarios de evaluación, cada uno desde el estado inicial, y guarda el informe en
+`evidencias/evaluacion/`. El detalle está en [docs/evaluacion.md](docs/evaluacion.md).
 
 ## Demostración con la interfaz
 
@@ -82,9 +91,11 @@ Luego se abre `http://127.0.0.1:5173` y se elige la cuenta con la que se opera.
 |---|---|
 | `contracts/` | Contratos en Solidity |
 | `test/` | Pruebas con Mocha y ethers, incluidas las de extremo a extremo |
-| `scripts/` | Scripts de despliegue y del escenario de demostración |
+| `scripts/` | Scripts de despliegue, del escenario de demostración y de la evaluación |
+| `evaluacion/` | Escenarios de evaluación y la preparación de su estado inicial |
 | `repositorio/` | Repositorio documental: SQLite, carpeta de archivos y su API |
 | `interfaz/` | Interfaz web por rol (React y Vite) |
 | `datos/` | Datos de ejemplo de las obras |
-| `evidencias/` | Salida de las pruebas por iteración |
+| `evidencias/` | Salida de las pruebas por iteración e informes de evaluación |
 | `docs/iteraciones/` | Resumen de cada iteración |
+| `docs/evaluacion.md` | Diseño de la evaluación y sus escenarios |
