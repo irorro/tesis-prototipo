@@ -28,3 +28,9 @@ Thumbs.db
 .DS_Store
 .vscode/
 *.log
+
+# Repositorio documental local e interfaz generada por el script de despliegue
+/repositorio/datos
+/interfaz/src/generado
+/interfaz/node_modules
+/interfaz/dist

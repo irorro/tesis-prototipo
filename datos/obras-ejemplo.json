@@ -1,0 +1,36 @@
+{
+  "nota": "DATOS FICTICIOS DE EJEMPLO. Reemplazar por contratos del GORE Cusco publicados en el SEACE antes de la evaluación. Las cuentas son índices de las 20 cuentas de prueba de la red local.",
+  "organoControl": {
+    "cuenta": 4,
+    "nombre": "Órgano de control de ejemplo",
+    "cargo": "Auditor del órgano de control institucional"
+  },
+  "obras": [
+    {
+      "codigo": "OBRA-EJEMPLO-001",
+      "descripcion": "Mejoramiento de institución educativa de ejemplo (ficticio)",
+      "entidad": "Gobierno Regional Cusco",
+      "contratista": "Contratista de ejemplo S.A.C.",
+      "montoContratado": 250000000,
+      "plazoDias": 180,
+      "fechaSuscripcion": "2026-01-15",
+      "actores": {
+        "representante": {
+          "cuenta": 1,
+          "nombre": "Representante de ejemplo",
+          "cargo": "Representante de la entidad"
+        },
+        "residente": {
+          "cuenta": 2,
+          "nombre": "Residente de ejemplo",
+          "cargo": "Residente de obra"
+        },
+        "supervisor": {
+          "cuenta": 3,
+          "nombre": "Supervisor de ejemplo",
+          "cargo": "Supervisor de obra"
+        }
+      }
+    }
+  ]
+}

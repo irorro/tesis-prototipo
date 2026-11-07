@@ -20,5 +20,12 @@
   "engines": {
     "node": ">=22.13.0"
   },
-  "description": "Prototipo de tesis: notarizacion y verificacion SLA de contratos de obra publica en una blockchain local"
+  "description": "Prototipo de tesis: notarizacion y verificacion SLA de contratos de obra publica en una blockchain local",
+  "scripts": {
+    "test": "hardhat test",
+    "nodo": "hardhat node",
+    "desplegar": "hardhat run scripts/desplegar.ts --network localhost",
+    "repositorio": "node --disable-warning=ExperimentalWarning repositorio/servidor.js",
+    "interfaz": "npm --prefix interfaz run dev"
+  }
 }
