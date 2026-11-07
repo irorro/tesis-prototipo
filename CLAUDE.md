@@ -122,6 +122,15 @@ y reglas SLA → registra el dato o la inconsistencia → emite un evento.
 **Base legal:** Ley N.° 32069, arts. 64.2, 64.3 a), 64.3 b), 63.3 c) y 58.4. Aplica a obras bajo el sistema
 de entrega de solo construcción.
 
+**Decisiones de los autores sobre las reglas (iteración 3):**
+- Un adicional de hasta el 15 % sin la autorización de la gestión administrativa se registra como inconsistencia.
+- Los deductivos se registran como un adicional: el residente los presenta con su documento, el supervisor
+  los valida y quedan vinculados al adicional que reducen.
+- En una ampliación, el residente envía los días que amplía y el nuevo plazo total; SLA-07 compara ese total
+  con el plazo original más las ampliaciones aprobadas.
+- Las liquidaciones parciales (art. 58.4) quedan fuera del alcance: solo se registra la liquidación final.
+- El residente puede anular un contrato pendiente solo si aún no tiene ninguna firma.
+
 **Convenciones sugeridas:**
 - Montos como `uint256` en céntimos.
 - Porcentajes con aritmética entera, en puntos básicos (15 % = 1500), para evitar decimales.
