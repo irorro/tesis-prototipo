@@ -1,0 +1,155 @@
+No contracts to compile
+
+Running Solidity tests
+
+
+Running Mocha tests
+
+
+  Ciclo contractual de extremo a extremo
+    ✔ 1. Despliega las capas en orden y registra la obra en la cadena y en el repositorio (82ms)
+    ✔ 2. Notariza el contrato: el residente lo registra y los tres lo firman tras revisarlo (60ms)
+    ✔ 3. Evalúa adicionales con sus autorizaciones y registra la inconsistencia de tramo (63ms)
+    ✔ 4. Registra un deductivo y ampliaciones con y sin sustento (51ms)
+    ✔ 5. Registra la liquidación coherente con lo pactado y cierra la obra
+    ✔ 6. El órgano de control reconstruye el historial y verifica cada documento del repositorio (47ms)
+    ✔ 7. Detecta un documento alterado después de su notarización
+    ✔ 8. Los nombres de los actores solo están en el repositorio, no en la cadena
+
+  ControlAcceso
+    Despliegue
+      ✔ La cuenta que despliega queda como administradora (64ms)
+    RF01: registro de obras
+      ✔ Registra la obra con sus actores y emite el evento con autor y fecha
+      ✔ Asigna identificadores consecutivos y permite una misma cuenta en varias obras
+      ✔ Rechaza un código de obra vacío
+      ✔ Rechaza un código de obra ya registrado
+      ✔ Rechaza la dirección cero en cualquier actor
+      ✔ Rechaza al administrador como actor de una obra
+      ✔ Rechaza una misma cuenta en dos roles de la obra
+    Roles por obra
+      ✔ Cada actor tiene solo su rol en la obra
+      ✔ Una cuenta sin asignar no tiene ningún rol en la obra
+      ✔ Consultar Rol.Ninguno siempre devuelve false
+      ✔ El rol en una obra no da permisos en otra
+      ✔ En una obra inexistente nadie tiene rol y su consulta se rechaza
+    Órgano de control
+      ✔ El administrador registra la cuenta y se emite el evento con autor y fecha
+      ✔ Rechaza una cuenta ya registrada, la dirección cero y al administrador
+      ✔ Una cuenta no registrada no es órgano de control
+    Intentos de cuentas no autorizadas
+      ✔ Ninguna otra cuenta puede registrar obras, ni siquiera los actores
+      ✔ Ninguna otra cuenta puede registrar órganos de control
+    RNF03: inmutabilidad
+      ✔ La interfaz no expone funciones para editar o borrar registros
+      ✔ Un intento fallido de registrar de nuevo no altera la obra
+
+  NotarizacionObra
+    Despliegue
+      ✔ Queda vinculado a la capa de supervisión y a su obra, sin contrato registrado
+      ✔ Solo el administrador puede desplegarlo
+      ✔ Rechaza una obra inexistente
+    Vínculo con la capa de supervisión
+      ✔ El administrador vincula la notarización y se emite el evento con autor y fecha
+      ✔ El vínculo no puede cambiarse
+      ✔ Solo el administrador puede vincular
+      ✔ Rechaza una obra inexistente, una cuenta sin código y un contrato de otra obra
+      ✔ Rechaza un contrato de otra capa de supervisión
+    RF02: registro del contrato
+      ✔ El residente registra hash, monto y plazo, y el contrato queda pendiente
+      ✔ Ninguna otra cuenta puede registrar el contrato
+      ✔ Rechaza un hash vacío, un monto cero y un plazo cero
+    RF03 y SLA-01: firmas del contrato
+      ✔ Con una o dos firmas el contrato sigue pendiente
+      ✔ Queda vigente con las tres firmas, en cualquier orden, y emite los eventos
+      ✔ Registrar el contrato no cuenta como firma del residente
+      ✔ Una cuenta no puede firmar dos veces
+      ✔ Rechaza la firma de un documento distinto al registrado
+      ✔ No se puede firmar un contrato sin registrar
+      ✔ Rechaza firmas de cuentas sin rol en la obra, incluidas las de otra obra
+    RF10: verificación de documentos
+      ✔ El documento original coincide con su versión notarizada
+      ✔ Un documento alterado en un solo carácter no coincide
+      ✔ Un contrato pendiente aún no valida ningún documento
+    Anulación de un registro pendiente
+      ✔ El residente anula un registro sin firmas, se emite el evento y puede registrar otro
+      ✔ No se puede anular un registro que ya tiene una firma o está vigente
+      ✔ Solo el residente anula, y solo si hay un registro
+    RNF03: inmutabilidad
+      ✔ La interfaz no expone funciones para editar o borrar registros
+      ✔ Un contrato registrado no se puede registrar de nuevo, ni pendiente ni vigente (52ms)
+      ✔ Un contrato vigente no admite más firmas
+    Separación entre obras
+      ✔ El contrato de una obra no afecta al de otra
+
+  Repositorio documental
+    RF12: documentos enlazados por su hash
+      ✔ Guarda el documento con su SHA-256 y lo devuelve intacto
+      ✔ No duplica un contenido ya guardado
+      ✔ Rechaza un documento cuyo hash enviado no coincide con su contenido
+      ✔ Un archivo alterado en la carpeta deja de coincidir con su hash
+    RNF04: datos públicos y personales fuera de la cadena
+      ✔ Registra la obra con sus actores y documentos
+      ✔ No registra a medias una obra con datos repetidos
+    API HTTP
+      ✔ Recibe y entrega documentos, y rechaza un hash que no coincide
+
+  VerificacionObra
+    Despliegue y vínculo
+      ✔ Queda unida a la notarización y a la obra (49ms)
+      ✔ Solo el administrador la despliega, y con una notarización de su capa de supervisión
+      ✔ El administrador la vincula a la obra una sola vez y se emite el evento
+      ✔ Exige la notarización vinculada y rechaza una verificación de otra notarización (41ms)
+      ✔ Solo el administrador puede vincularla
+    SLA-01: contrato vigente
+      ✔ No admite modificaciones mientras el contrato esté pendiente
+    RF07 y SLA-02: firmas de residente y supervisor
+      ✔ Solo el residente presenta modificaciones
+      ✔ Solo el supervisor valida, y sin su firma la modificación no se evalúa
+      ✔ El supervisor debe enviar el hash presentado y no puede validar dos veces
+      ✔ Se emiten los eventos de presentación y validación con autor y fecha
+      ✔ Rechaza hash vacío, monto cero y días cero
+    RF04: autorizaciones de los adicionales
+      ✔ Solo el representante registra autorizaciones
+      ✔ No se repiten, no aplican a otras modificaciones ni a un adicional ya evaluado
+    SLA-03: hasta el 15 %
+      ✔ Con la autorización de la gestión administrativa es válido, incluso en el 15 % exacto
+      ✔ Sin esa autorización queda como inconsistencia y no suma al monto
+    SLA-04: más del 15 % y hasta el 30 %
+      ✔ Un céntimo sobre el 15 % ya exige la autorización del titular
+      ✔ Con la autorización del titular es válido, incluso en el 30 % exacto
+    SLA-05: más del 30 % y hasta el 50 %
+      ✔ Con el titular y sin la Contraloría queda como inconsistencia
+      ✔ Con la Contraloría y sin el titular queda como inconsistencia
+      ✔ Con ambas autorizaciones es válido, incluso en el 50 % exacto
+    SLA-06: más del 50 %
+      ✔ Excede el tope legal aunque tenga todas las autorizaciones
+    RF05: tramos acumulativos
+      ✔ El tramo se calcula con el acumulado de los adicionales válidos
+      ✔ Un adicional inconsistente no cuenta en el acumulado
+    Deductivos vinculados
+      ✔ Restan del acumulado de adicionales y del monto vigente
+      ✔ No pueden superar el monto del adicional al que se vinculan
+      ✔ Solo se vinculan a un adicional válido
+    RF06 y SLA-07: ampliaciones de plazo
+      ✔ Se registra si el plazo total es el original más las ampliaciones aprobadas
+      ✔ Un plazo total no sustentado queda como inconsistencia y no suma días
+    RF09 y SLA-08: liquidación
+      ✔ Se registra si su monto es el original más adicionales válidos menos deductivos
+      ✔ Un monto distinto queda como inconsistencia y admite otra liquidación
+      ✔ No se presenta con modificaciones pendientes ni admite otras mientras está en curso
+      ✔ Una obra liquidada no admite más modificaciones
+    RF08: inconsistencias
+      ✔ Se emite el evento con su motivo y el registro se conserva
+    RF10: verificación de documentos de las modificaciones
+      ✔ Coincide el documento evaluado y no coincide uno alterado ni uno pendiente
+    RNF03: inmutabilidad
+      ✔ La interfaz no expone funciones para editar o borrar modificaciones
+      ✔ Una modificación evaluada conserva su estado y sus datos
+
+
+  99 passing (2s)
+
+
+99 passing (99 mocha)
+
