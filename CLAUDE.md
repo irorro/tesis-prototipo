@@ -36,7 +36,7 @@ Hyperledger Fabric, a una red compatible con la EVM.
 | Contratos | Solidity ^0.8.x, versión del compilador fijada en `hardhat.config` |
 | Red | Hardhat Network local: `127.0.0.1:8545`, chainId 31337, 20 cuentas de prueba |
 | Repositorio documental (fuera de la cadena) | SQLite (un archivo) + carpeta de archivos |
-| Interfaz web | Iteración 4. Propuesta: React + Vite; **confirmar con los autores antes de empezarla** |
+| Interfaz web | React + Vite, confirmado por los autores; en `interfaz/` |
 | Control de versiones | Git + GitHub |
 
 Sin redes públicas ni criptomoneda real. Sin claves privadas reales en el repositorio.
@@ -130,6 +130,13 @@ de entrega de solo construcción.
   con el plazo original más las ampliaciones aprobadas.
 - Las liquidaciones parciales (art. 58.4) quedan fuera del alcance: solo se registra la liquidación final.
 - El residente puede anular un contrato pendiente solo si aún no tiene ninguna firma.
+
+**Decisiones de los autores sobre la iteración 4:**
+- Cada actor firma con una cuenta de prueba del nodo local que elige en la interfaz; no hay autenticación
+  de personas y debe declararse como limitación.
+- Las obras de prueba usan datos ficticios de `datos/obras-ejemplo.json` hasta que los autores entreguen
+  contratos publicados en el SEACE.
+- Las pruebas de extremo a extremo recorren el ciclo sin navegador; la interfaz se comprueba en la demostración.
 
 **Convenciones sugeridas:**
 - Montos como `uint256` en céntimos.
