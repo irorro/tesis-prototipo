@@ -390,6 +390,7 @@ describe("ControlAcceso", function () {
         "registrarObra",
         "registrarOrganoControl",
         "vincularNotarizacion",
+        "vincularVerificacion",
       ]);
     });
 

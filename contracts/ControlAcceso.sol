@@ -8,6 +8,11 @@ interface IContratoPorObra {
     function idObra() external view returns (uint256);
 }
 
+/// @notice Dato adicional que expone el contrato de verificación de una obra.
+interface IVerificacionPorObra {
+    function notarizacion() external view returns (address);
+}
+
 /// @title Capa de supervisión: registro de obras y roles por obra
 /// @notice Los contratos por obra consultan aquí si una cuenta tiene el rol requerido.
 /// @dev RNF03: ninguna función edita ni borra un registro ya hecho. RNF04: las obras se
@@ -39,6 +44,7 @@ contract ControlAcceso {
     mapping(bytes32 hashCodigo => bool) private codigosRegistrados;
     mapping(address cuenta => bool) private organosControl;
     mapping(uint256 idObra => address) private notarizaciones;
+    mapping(uint256 idObra => address) private verificaciones;
 
     /// @notice RF01, RNF05: se registró una obra con las cuentas de sus actores.
     event ObraRegistrada(
@@ -66,6 +72,14 @@ contract ControlAcceso {
         uint256 fecha
     );
 
+    /// @notice RNF05: se vinculó a una obra su contrato de verificación.
+    event VerificacionVinculada(
+        uint256 indexed idObra,
+        address verificacion,
+        address indexed autor,
+        uint256 fecha
+    );
+
     error NoEsAdministrador(address cuenta);
     error CodigoObraVacio();
     error ObraYaRegistrada(string codigo);
@@ -75,6 +89,8 @@ contract ControlAcceso {
     error OrganoControlYaRegistrado(address cuenta);
     error NotarizacionYaVinculada(uint256 idObra);
     error ContratoPorObraInvalido(address contrato);
+    error VerificacionYaVinculada(uint256 idObra);
+    error NotarizacionNoVinculada(uint256 idObra);
 
     modifier soloAdministrador() {
         if (msg.sender != administrador) {
@@ -164,19 +180,42 @@ contract ControlAcceso {
         if (notarizaciones[idObra] != address(0)) {
             revert NotarizacionYaVinculada(idObra);
         }
-        if (
-            notarizacion.code.length == 0 ||
-            IContratoPorObra(notarizacion).controlAcceso() != address(this) ||
-            IContratoPorObra(notarizacion).idObra() != idObra
-        ) {
-            revert ContratoPorObraInvalido(notarizacion);
-        }
+        _validarContratoPorObra(idObra, notarizacion);
 
         notarizaciones[idObra] = notarizacion;
 
         emit NotarizacionVinculada(
             idObra,
             notarizacion,
+            msg.sender,
+            block.timestamp
+        );
+    }
+
+    /// @notice Vincula a una obra su contrato de verificación. El vínculo no puede cambiarse (RNF03).
+    /// @dev Exige que la obra ya tenga su notarización y que la verificación apunte a ella.
+    function vincularVerificacion(
+        uint256 idObra,
+        address verificacion
+    ) external soloAdministrador {
+        _exigirObra(idObra);
+        if (verificaciones[idObra] != address(0)) {
+            revert VerificacionYaVinculada(idObra);
+        }
+        address notarizacion = notarizaciones[idObra];
+        if (notarizacion == address(0)) {
+            revert NotarizacionNoVinculada(idObra);
+        }
+        _validarContratoPorObra(idObra, verificacion);
+        if (IVerificacionPorObra(verificacion).notarizacion() != notarizacion) {
+            revert ContratoPorObraInvalido(verificacion);
+        }
+
+        verificaciones[idObra] = verificacion;
+
+        emit VerificacionVinculada(
+            idObra,
+            verificacion,
             msg.sender,
             block.timestamp
         );
@@ -216,6 +255,26 @@ contract ControlAcceso {
         uint256 idObra
     ) external view returns (address) {
         return notarizaciones[idObra];
+    }
+
+    /// @notice Devuelve el contrato de verificación de una obra, o la dirección cero si no tiene.
+    function verificacionDeObra(
+        uint256 idObra
+    ) external view returns (address) {
+        return verificaciones[idObra];
+    }
+
+    function _validarContratoPorObra(
+        uint256 idObra,
+        address contrato
+    ) private view {
+        if (
+            contrato.code.length == 0 ||
+            IContratoPorObra(contrato).controlAcceso() != address(this) ||
+            IContratoPorObra(contrato).idObra() != idObra
+        ) {
+            revert ContratoPorObraInvalido(contrato);
+        }
     }
 
     function _exigirObra(uint256 idObra) private view {
