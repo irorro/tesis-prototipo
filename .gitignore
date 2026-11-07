@@ -9,7 +9,6 @@
 /dist
 /snapshots
 /.gas-snapshot
-/ignition/deployments/chain-31337
 
 # Secretos y configuración local
 .env

@@ -26,6 +26,7 @@
     "nodo": "hardhat node",
     "desplegar": "hardhat run scripts/desplegar.ts --network localhost",
     "repositorio": "node --disable-warning=ExperimentalWarning repositorio/servidor.js",
-    "interfaz": "npm --prefix interfaz run dev"
+    "interfaz": "npm --prefix interfaz run dev",
+    "demostracion": "hardhat run scripts/demostracion.ts --network localhost"
   }
 }

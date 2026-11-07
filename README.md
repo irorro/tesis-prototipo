@@ -52,6 +52,13 @@ npm run repositorio
 npm run interfaz
 ```
 
+Para ver un ciclo ya en curso, antes de abrir la interfaz se puede cargar el escenario de demostración
+(contrato vigente, un adicional válido, uno inconsistente, una ampliación y un adicional pendiente):
+
+```bash
+npm run demostracion
+```
+
 Luego se abre `http://127.0.0.1:5173` y se elige la cuenta con la que se opera.
 
 - **Red local:** `127.0.0.1:8545` (chainId 31337) con 20 cuentas de prueba, sin redes públicas ni criptomoneda real.
@@ -75,10 +82,9 @@ Luego se abre `http://127.0.0.1:5173` y se elige la cuenta con la que se opera.
 |---|---|
 | `contracts/` | Contratos en Solidity |
 | `test/` | Pruebas con Mocha y ethers, incluidas las de extremo a extremo |
-| `scripts/` | Script de despliegue |
+| `scripts/` | Scripts de despliegue y del escenario de demostración |
 | `repositorio/` | Repositorio documental: SQLite, carpeta de archivos y su API |
 | `interfaz/` | Interfaz web por rol (React y Vite) |
 | `datos/` | Datos de ejemplo de las obras |
-| `ignition/` | Módulos de despliegue de Hardhat Ignition (sin uso por ahora) |
 | `evidencias/` | Salida de las pruebas por iteración |
 | `docs/iteraciones/` | Resumen de cada iteración |
