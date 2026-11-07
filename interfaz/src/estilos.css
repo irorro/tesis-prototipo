@@ -1,0 +1,285 @@
+:root {
+  --fondo: #f6f7f9;
+  --superficie: #ffffff;
+  --texto: #1d2430;
+  --texto-suave: #5b6576;
+  --borde: #d9dee6;
+  --acento: #1f5fa8;
+  --acento-texto: #ffffff;
+  --valido: #1d7a46;
+  --error: #b42318;
+  --aviso-fondo: #fff4d6;
+  --aviso-texto: #7a5300;
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #12161c;
+    --superficie: #1b2129;
+    --texto: #e6e9ee;
+    --texto-suave: #9aa4b2;
+    --borde: #2e3743;
+    --acento: #5b9be0;
+    --acento-texto: #0d1117;
+    --valido: #4cc38a;
+    --error: #ff8a80;
+    --aviso-fondo: #3a3013;
+    --aviso-texto: #f3d27a;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+}
+
+.pagina {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin: 0 0 4px;
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 20px 0 8px;
+}
+
+.detalle {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.aviso {
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.etiqueta {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  vertical-align: middle;
+}
+
+.etiqueta-aviso {
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+  border-color: transparent;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.datos dt {
+  color: var(--texto-suave);
+}
+
+.datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.firma {
+  display: inline-block;
+  margin-right: 12px;
+}
+
+.firma-hecha,
+.valida {
+  color: var(--valido);
+}
+
+.inconsistente {
+  color: var(--error);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+
+.campo-casilla {
+  flex-direction: row;
+  align-items: center;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  max-width: 100%;
+}
+
+input:not([type="checkbox"]),
+select {
+  padding: 6px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+button {
+  padding: 8px 14px;
+  border: 1px solid var(--acento);
+  border-radius: 6px;
+  background: var(--acento);
+  color: var(--acento-texto);
+  cursor: pointer;
+}
+
+button.secundario {
+  background: transparent;
+  color: var(--acento);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 640px;
+  border-top: 1px solid var(--borde);
+  margin-top: 16px;
+  padding-top: 8px;
+}
+
+.formulario-linea {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+fieldset.rejilla {
+  border-top: 1px solid var(--borde);
+  padding-top: 8px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--borde);
+  vertical-align: top;
+}
+
+.enlace-documento {
+  display: inline-block;
+  font-size: 0.85rem;
+}
+
+a {
+  color: var(--acento);
+}
+
+.mensaje {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+}
+
+.mensaje-error {
+  color: var(--error);
+  border-color: var(--error);
+}
+
+.lista {
+  padding-left: 20px;
+}
+
+.historial {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.historial li span,
+.historial li strong {
+  display: block;
+}

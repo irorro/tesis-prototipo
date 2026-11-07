@@ -16,36 +16,69 @@ derivadas de la Ley N.° 32069. El detalle del proyecto está en [CLAUDE.md](CLA
 git clone https://github.com/irorro/tesis-prototipo.git
 cd tesis-prototipo
 npm ci
+npm --prefix interfaz ci
 ```
 
 ## Pruebas
 
 ```bash
-npx hardhat test
+npm test
 ```
 
-Para guardar la salida como evidencia de una iteración:
+Incluye las pruebas de cada contrato, del repositorio documental y las de extremo a extremo del ciclo
+contractual. Para guardar la salida como evidencia de una iteración:
 
 ```bash
 npx hardhat test > evidencias/iteracion1-pruebas.txt
 ```
 
-## Red local
+## Demostración con la interfaz
+
+Cada comando va en su propia terminal, en este orden:
 
 ```bash
-npx hardhat node
+npm run nodo
 ```
 
-Levanta la red en `127.0.0.1:8545` (chainId 31337) con 20 cuentas de prueba. Solo se usa esta red
-local: sin redes públicas ni criptomoneda real.
+```bash
+npm run desplegar
+```
+
+```bash
+npm run repositorio
+```
+
+```bash
+npm run interfaz
+```
+
+Luego se abre `http://127.0.0.1:5173` y se elige la cuenta con la que se opera.
+
+- **Red local:** `127.0.0.1:8545` (chainId 31337) con 20 cuentas de prueba, sin redes públicas ni criptomoneda real.
+- **Despliegue:** despliega los contratos en orden, registra las obras de `datos/obras-ejemplo.json` y deja
+  el repositorio documental en su estado inicial. Esos datos son **ficticios** y deben reemplazarse por
+  contratos publicados en el SEACE antes de la evaluación.
+- **Cuentas:** la 0 es el administrador; la 1, la 2 y la 3 son el representante, el residente y el
+  supervisor de la obra de ejemplo; la 4 es el órgano de control.
+- **Reinicio:** para volver al estado inicial se detiene el nodo, se vuelve a levantar y se ejecuta de nuevo
+  `npm run desplegar`.
+
+## Limitaciones de la demostración
+
+- La cuenta se elige en la interfaz y el nodo local firma con ella: no hay autenticación de personas.
+- Las consultas a la red son públicas para quien accede a ella; la restricción por rol de las consultas
+  solo la aplica la interfaz.
 
 ## Estructura
 
 | Carpeta | Contenido |
 |---|---|
 | `contracts/` | Contratos en Solidity |
-| `test/` | Pruebas con Mocha y ethers |
-| `scripts/` | Scripts de apoyo |
-| `ignition/` | Módulos de despliegue |
+| `test/` | Pruebas con Mocha y ethers, incluidas las de extremo a extremo |
+| `scripts/` | Script de despliegue |
+| `repositorio/` | Repositorio documental: SQLite, carpeta de archivos y su API |
+| `interfaz/` | Interfaz web por rol (React y Vite) |
+| `datos/` | Datos de ejemplo de las obras |
+| `ignition/` | Módulos de despliegue de Hardhat Ignition (sin uso por ahora) |
 | `evidencias/` | Salida de las pruebas por iteración |
 | `docs/iteraciones/` | Resumen de cada iteración |
