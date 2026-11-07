@@ -5,7 +5,8 @@ import {ControlAcceso} from "./ControlAcceso.sol";
 
 /// @title Capa por obra: notarización del contrato de una obra con multi-firma
 /// @notice El residente registra el contrato y este queda vigente con las tres firmas (SLA-01).
-/// @dev RNF03: ninguna función edita ni borra el registro. RNF04: el documento queda fuera de
+/// @dev RNF03: ninguna función edita ni borra un registro firmado; solo puede anularse uno pendiente
+/// que aún no tenga firmas, porque todavía no es válido. RNF04: el documento queda fuera de
 /// la cadena y aquí solo se guarda su hash SHA-256, calculado antes de enviar la transacción.
 contract NotarizacionObra {
     enum EstadoContrato {
@@ -69,6 +70,14 @@ contract NotarizacionObra {
         uint256 fecha
     );
 
+    /// @notice RNF05: el residente anuló un registro pendiente que aún no tenía firmas.
+    event ContratoAnulado(
+        uint256 indexed idObra,
+        bytes32 hashDocumento,
+        address indexed autor,
+        uint256 fecha
+    );
+
     error NoEsAdministrador(address cuenta);
     error NoEsResidente(address cuenta);
     error NoEsFirmante(address cuenta);
@@ -79,6 +88,7 @@ contract NotarizacionObra {
     error ContratoNoRegistrado();
     error HashNoCoincide(bytes32 hashEnviado);
     error FirmaYaRegistrada(address cuenta);
+    error ContratoConFirmas(uint8 firmas);
 
     /// @dev Solo el administrador despliega el contrato de una obra existente (apartado 3.2.5).
     constructor(ControlAcceso direccionControlAcceso, uint256 obra) {
@@ -138,6 +148,32 @@ contract NotarizacionObra {
             msg.sender,
             block.timestamp
         );
+    }
+
+    /// @notice El residente anula un registro con errores antes de que nadie lo firme.
+    /// @dev Después puede registrar el contrato correcto. La anulación queda en un evento.
+    function anularRegistroPendiente() external {
+        if (
+            !controlAcceso.tieneRol(
+                idObra,
+                msg.sender,
+                ControlAcceso.Rol.Residente
+            )
+        ) {
+            revert NoEsResidente(msg.sender);
+        }
+        if (estado == EstadoContrato.SinRegistrar) {
+            revert ContratoNoRegistrado();
+        }
+        if (totalFirmas != 0) {
+            revert ContratoConFirmas(totalFirmas);
+        }
+
+        bytes32 hashAnulado = contrato.hashDocumento;
+        delete contrato;
+        estado = EstadoContrato.SinRegistrar;
+
+        emit ContratoAnulado(idObra, hashAnulado, msg.sender, block.timestamp);
     }
 
     /// @notice RF03: el residente, el supervisor o el representante firman el contrato.

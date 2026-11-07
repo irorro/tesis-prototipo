@@ -434,6 +434,71 @@ describe("NotarizacionObra", function () {
     });
   });
 
+  describe("Anulación de un registro pendiente", function () {
+    it("El residente anula un registro sin firmas, se emite el evento y puede registrar otro", async function () {
+      const { notarizacion, residente } = await networkHelpers.loadFixture(
+        contratoRegistradoFixture,
+      );
+      const fecha = (await networkHelpers.time.latest()) + 100;
+      await networkHelpers.time.setNextBlockTimestamp(fecha);
+
+      await expect(notarizacion.connect(residente).anularRegistroPendiente())
+        .to.emit(notarizacion, "ContratoAnulado")
+        .withArgs(1n, HASH_DOCUMENTO, residente.address, fecha);
+      expect(await notarizacion.estado()).to.equal(ESTADO.SinRegistrar);
+      await expect(
+        notarizacion.obtenerContrato(),
+      ).to.be.revertedWithCustomError(notarizacion, "ContratoNoRegistrado");
+
+      const hashCorregido = ethers.sha256(
+        ethers.toUtf8Bytes(`${DOCUMENTO} corregido`),
+      );
+      await notarizacion
+        .connect(residente)
+        .registrarContrato(hashCorregido, MONTO_ORIGINAL, PLAZO_ORIGINAL);
+      expect((await notarizacion.obtenerContrato()).hashDocumento).to.equal(
+        hashCorregido,
+      );
+    });
+
+    it("No se puede anular un registro que ya tiene una firma o está vigente", async function () {
+      const { notarizacion, residente, supervisor } =
+        await networkHelpers.loadFixture(contratoRegistradoFixture);
+      await notarizacion.connect(supervisor).firmarContrato(HASH_DOCUMENTO);
+
+      await expect(notarizacion.connect(residente).anularRegistroPendiente())
+        .to.be.revertedWithCustomError(notarizacion, "ContratoConFirmas")
+        .withArgs(1n);
+
+      const vigente = await networkHelpers.loadFixture(contratoVigenteFixture);
+      await expect(
+        vigente.notarizacion.connect(vigente.residente).anularRegistroPendiente(),
+      )
+        .to.be.revertedWithCustomError(vigente.notarizacion, "ContratoConFirmas")
+        .withArgs(3n);
+      expect(await vigente.notarizacion.estado()).to.equal(ESTADO.Vigente);
+    });
+
+    it("Solo el residente anula, y solo si hay un registro", async function () {
+      const { notarizacion, supervisor, representante, residente } =
+        await networkHelpers.loadFixture(contratoRegistradoFixture);
+
+      for (const cuenta of [supervisor, representante]) {
+        await expect(notarizacion.connect(cuenta).anularRegistroPendiente())
+          .to.be.revertedWithCustomError(notarizacion, "NoEsResidente")
+          .withArgs(cuenta.address);
+      }
+
+      const sinRegistro = await networkHelpers.loadFixture(desplegarFixture);
+      await expect(
+        sinRegistro.notarizacion.connect(residente).anularRegistroPendiente(),
+      ).to.be.revertedWithCustomError(
+        sinRegistro.notarizacion,
+        "ContratoNoRegistrado",
+      );
+    });
+  });
+
   describe("RNF03: inmutabilidad", function () {
     it("La interfaz no expone funciones para editar o borrar registros", async function () {
       const { notarizacion } =
@@ -448,6 +513,7 @@ describe("NotarizacionObra", function () {
         .sort();
 
       expect(funcionesQueEscriben).to.deep.equal([
+        "anularRegistroPendiente",
         "firmarContrato",
         "registrarContrato",
       ]);
