@@ -1,20 +1,10 @@
+// RF10 y RF11: el órgano de control consulta la historia de cualquier obra y verifica documentos.
 import { useEffect, useState } from "react";
 import { obtenerObra } from "../api.js";
-import {
-  ESTADO_CONTRATO,
-  INCONSISTENCIA,
-  TIPO_AUTORIZACION,
-  TIPO_MODIFICACION,
-  aFecha,
-  aSoles,
-  abreviar,
-  calcularHash,
-  contrato,
-  despliegue,
-} from "../cadena.js";
-import { Campo, Mensaje, useAccion } from "./Accion.jsx";
+import { aFecha, aSoles, calcularHash, contrato, despliegue } from "../cadena.js";
+import { INCONSISTENCIA, PERFILES, TIPO_AUTORIZACION, TIPO_MODIFICACION } from "../textos.js";
+import { Campo, CampoArchivo, Glosario, Insignia, Mensaje, useAccion } from "./ui.jsx";
 
-/** RF10 y RF11: el órgano de control consulta el historial de cualquier obra y verifica documentos. */
 export function PanelOrgano({ obras }) {
   const [codigo, setCodigo] = useState(obras[0]?.codigo ?? "");
   const [obra, setObra] = useState(null);
@@ -26,95 +16,137 @@ export function PanelOrgano({ obras }) {
   }, [codigo]);
 
   return (
-    <section className="tarjeta">
-      <h2>
-        Órgano de control <span className="etiqueta">Consulta y verificación</span>
-      </h2>
-      <Campo etiqueta="Obra">
-        <select value={codigo} onChange={(e) => setCodigo(e.target.value)}>
-          {obras.map((item) => (
-            <option key={item.codigo} value={item.codigo}>
-              {item.codigo} · {item.descripcion}
-            </option>
-          ))}
-        </select>
-      </Campo>
+    <>
+      <section className="tarjeta" aria-labelledby="titulo-organo">
+        <div className="tarjeta-encabezado">
+          <div>
+            <h2 id="titulo-organo">Consulta y verificación de obras</h2>
+            <p className="subtitulo">Puede revisar cualquier obra registrada.</p>
+          </div>
+          <Insignia tipo="obra">{PERFILES.OrganoControl.nombre}</Insignia>
+        </div>
+        <Campo etiqueta="Obra">
+          <select value={codigo} onChange={(e) => setCodigo(e.target.value)}>
+            {obras.map((item) => (
+              <option key={item.codigo} value={item.codigo}>
+                {item.codigo} · {item.descripcion}
+              </option>
+            ))}
+          </select>
+        </Campo>
+      </section>
       {obra && (
         <>
           <VerificarDocumento obra={obra} />
           <Historial obra={obra} />
         </>
       )}
-    </section>
+      <Glosario />
+    </>
   );
 }
 
 function VerificarDocumento({ obra }) {
   const [archivo, setArchivo] = useState(null);
+  const [resultado, setResultado] = useState(null);
   const [ejecutar, estado] = useAccion();
+
   return (
-    <form
-      className="formulario"
-      onSubmit={(evento) => {
-        evento.preventDefault();
-        ejecutar("Verificando el documento", async () => {
-          const hash = await calcularHash(await archivo.arrayBuffer());
-          const notarizacion = await contrato("NotarizacionObra", obra.notarizacion);
-          if (await notarizacion.verificarDocumento(hash)) {
-            return `Coincide con el contrato notarizado (hash ${abreviar(hash)}).`;
-          }
-          const verificacion = await contrato("VerificacionObra", obra.verificacion);
-          const total = Number(await verificacion.totalModificaciones());
-          for (let id = 1; id <= total; id++) {
-            if (await verificacion.verificarDocumento(id, hash)) {
-              const tipo = Number((await verificacion.obtenerModificacion(id)).tipo);
-              return `Coincide con la modificación N.° ${id} (${TIPO_MODIFICACION[tipo]}).`;
+    <section className="tarjeta" aria-labelledby="titulo-verificar">
+      <div>
+        <h2 id="titulo-verificar">¿Este documento es el original?</h2>
+        <p className="subtitulo">
+          Elija un documento de la obra. El sistema calcula su huella digital en esta computadora y la compara con las
+          registradas. El archivo no se envía a ningún lado.
+        </p>
+      </div>
+      <form
+        className="formulario"
+        onSubmit={(evento) => {
+          evento.preventDefault();
+          setResultado(null);
+          ejecutar("Comparando el documento", "", async () => {
+            const hash = await calcularHash(await archivo.arrayBuffer());
+            const notarizacion = await contrato("NotarizacionObra", obra.notarizacion);
+            if (await notarizacion.verificarDocumento(hash)) {
+              setResultado({ coincide: true, texto: "Es idéntico al contrato firmado de la obra." });
+              return "Verificación terminada.";
             }
-          }
-          throw new Error(
-            `No coincide con ningún documento notarizado de la obra: el archivo fue alterado o no corresponde (hash ${abreviar(hash)}).`,
-          );
-        });
-      }}
-    >
-      <h3>Verificar un documento</h3>
-      <p className="detalle">El hash se calcula en este navegador; el archivo no se envía a ningún lado.</p>
-      <Campo etiqueta="Documento">
-        <input type="file" required onChange={(e) => setArchivo(e.target.files[0])} />
-      </Campo>
-      <button disabled={estado.ocupado}>Verificar</button>
-      <Mensaje estado={estado} />
-    </form>
+            const verificacion = await contrato("VerificacionObra", obra.verificacion);
+            const total = Number(await verificacion.totalModificaciones());
+            for (let id = 1; id <= total; id++) {
+              if (await verificacion.verificarDocumento(id, hash)) {
+                const tipo = Number((await verificacion.obtenerModificacion(id)).tipo);
+                setResultado({
+                  coincide: true,
+                  texto: `Es idéntico al documento de la modificación N.° ${id} (${TIPO_MODIFICACION[tipo].nombre.toLowerCase()}).`,
+                });
+                return "Verificación terminada.";
+              }
+            }
+            setResultado({
+              coincide: false,
+              texto:
+                "No coincide con ningún documento registrado de esta obra. Pudo ser modificado después de registrarse o no pertenece a la obra.",
+            });
+            return "Verificación terminada.";
+          });
+        }}
+      >
+        <CampoArchivo etiqueta="Documento a verificar" archivo={archivo} alElegir={setArchivo} />
+        <div className="acciones">
+          <button className="boton" disabled={estado.ocupado}>
+            Verificar el documento
+          </button>
+        </div>
+      </form>
+      {resultado ? (
+        <div
+          className={`resultado-verificacion${resultado.coincide ? "" : " resultado-verificacion-error"}`}
+          role="status"
+        >
+          <Insignia tipo={resultado.coincide ? "exito" : "error"}>
+            {resultado.coincide ? "Documento auténtico" : "Documento no válido"}
+          </Insignia>
+          <p>{resultado.texto}</p>
+        </div>
+      ) : (
+        estado.tipo === "error" && <Mensaje estado={estado} />
+      )}
+    </section>
   );
 }
 
 function describirEvento(evento) {
   const a = evento.args;
+  const n = a.idModificacion !== undefined ? `N.° ${a.idModificacion}` : "";
   switch (evento.eventName) {
     case "ObraRegistrada":
-      return `Obra registrada con el código ${a.codigo}`;
+      return { texto: `Se registró la obra ${a.codigo} con sus responsables` };
     case "NotarizacionVinculada":
-      return "Contrato de notarización vinculado";
+      return { texto: "Se habilitó el registro del contrato de la obra" };
     case "VerificacionVinculada":
-      return "Contrato de verificación vinculado";
+      return { texto: "Se habilitó el registro de las modificaciones de la obra" };
     case "ContratoRegistrado":
-      return `Contrato registrado: ${aSoles(a.montoOriginal)}, ${a.plazoOriginal} días`;
+      return { texto: `Se registró el contrato por ${aSoles(a.montoOriginal)} y ${a.plazoOriginal} días` };
     case "ContratoAnulado":
-      return "Registro pendiente anulado";
+      return { texto: "Se anuló un registro de contrato que aún no tenía firmas" };
     case "ContratoFirmado":
-      return `Contrato firmado por el ${["", "representante", "residente", "supervisor"][Number(a.rol)]}`;
+      return { texto: `Firmó el contrato el ${PERFILES[["", "Representante", "Residente", "Supervisor"][Number(a.rol)]].nombre.toLowerCase()}` };
     case "ContratoVigente":
-      return `El contrato quedó ${ESTADO_CONTRATO[2].toLowerCase()} con las tres firmas`;
+      return { texto: "El contrato quedó vigente con las tres firmas" };
     case "ModificacionPresentada":
-      return `Modificación N.° ${a.idModificacion} presentada: ${TIPO_MODIFICACION[Number(a.tipo)]}`;
+      return { texto: `Se presentó la modificación ${n}: ${TIPO_MODIFICACION[Number(a.tipo)].nombre.toLowerCase()}` };
     case "AutorizacionRegistrada":
-      return `Autorización de ${TIPO_AUTORIZACION[Number(a.tipo)].split(" (")[0]} para la modificación N.° ${a.idModificacion}`;
+      return {
+        texto: `Se registró la autorización de ${TIPO_AUTORIZACION[Number(a.tipo)].nombre.toLowerCase()} para la modificación ${n}`,
+      };
     case "ModificacionValida":
-      return `Modificación N.° ${a.idModificacion} válida`;
+      return { texto: `La modificación ${n} fue aprobada` };
     case "InconsistenciaRegistrada":
-      return `Inconsistencia en la modificación N.° ${a.idModificacion}: ${INCONSISTENCIA[Number(a.motivo)]}`;
+      return { texto: `La modificación ${n} quedó observada: ${INCONSISTENCIA[Number(a.motivo)].titulo.toLowerCase()}`, alerta: true };
     default:
-      return evento.eventName;
+      return { texto: evento.eventName };
   }
 }
 
@@ -142,31 +174,44 @@ function Historial({ obra }) {
   }, [obra]);
 
   const nombres = Object.fromEntries([
-    [despliegue.administrador.toLowerCase(), "Administrador"],
-    ...obra.actores.map((actor) => [actor.cuenta, `${actor.nombre} (${actor.rol})`]),
+    [despliegue.administrador.toLowerCase(), PERFILES.Administrador.nombre],
+    ...obra.actores.map((actor) => [actor.cuenta, `${actor.nombre}, ${PERFILES[actor.rol].nombre.toLowerCase()}`]),
   ]);
+  const observadas = eventos?.filter((evento) => evento.eventName === "InconsistenciaRegistrada").length ?? 0;
 
   return (
-    <>
-      <h3>Historial de la obra</h3>
-      <p className="detalle">
-        Eventos de la cadena. Los nombres vienen del repositorio documental; en la cadena solo están las cuentas.
-      </p>
+    <section className="tarjeta" aria-labelledby="titulo-historial">
+      <div className="tarjeta-encabezado">
+        <div>
+          <h2 id="titulo-historial">Historia de la obra</h2>
+          <p className="subtitulo">
+            Todo lo que se registró, en orden. Nada de esta lista puede borrarse ni modificarse.
+          </p>
+        </div>
+        {eventos && (
+          <Insignia tipo={observadas > 0 ? "error" : "exito"}>
+            {observadas === 0 ? "Sin observaciones" : `${observadas} ${observadas === 1 ? "observación" : "observaciones"}`}
+          </Insignia>
+        )}
+      </div>
       {eventos === null ? (
-        <p>Cargando…</p>
+        <p role="status">Cargando la historia…</p>
       ) : (
         <ol className="historial">
-          {eventos.map((evento) => (
-            <li key={`${evento.transactionHash}-${evento.index}`}>
-              <span className="detalle">{aFecha(evento.args.fecha)}</span>
-              <strong>{describirEvento(evento)}</strong>
-              <span className="detalle">
-                {nombres[evento.args.autor.toLowerCase()] ?? abreviar(evento.args.autor)} · bloque {evento.blockNumber}
-              </span>
-            </li>
-          ))}
+          {eventos.map((evento) => {
+            const { texto, alerta } = describirEvento(evento);
+            return (
+              <li key={`${evento.transactionHash}-${evento.index}`} className={alerta ? "historial-alerta" : ""}>
+                <span className="historial-fecha">{aFecha(evento.args.fecha)}</span>
+                <p>{alerta ? <strong>{texto}</strong> : texto}</p>
+                <span className="historial-quien">
+                  Por: {nombres[evento.args.autor.toLowerCase()] ?? "cuenta sin nombre registrado"}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       )}
-    </>
+    </section>
   );
 }

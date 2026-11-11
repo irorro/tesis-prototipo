@@ -1,7 +1,8 @@
-// Conexión con el nodo local y utilidades de hash, montos y errores.
+// Conexión con el nodo local y utilidades de huella digital, montos y errores.
 import { Contract, ContractFactory, JsonRpcProvider, Network } from "ethers";
 import contratos from "./generado/contratos.json";
 import despliegue from "./generado/despliegue.json";
+import { ERRORES } from "./textos.js";
 
 export { despliegue };
 
@@ -12,24 +13,7 @@ export const proveedor = new JsonRpcProvider(
 );
 
 export const ROL = ["Ninguno", "Representante", "Residente", "Supervisor"];
-export const ESTADO_CONTRATO = ["Sin registrar", "Pendiente de firmas", "Vigente"];
-export const TIPO_MODIFICACION = ["Adicional", "Deductivo", "Ampliación de plazo", "Liquidación"];
-export const ESTADO_MODIFICACION = ["Presentada", "Válida", "Inconsistente"];
-export const TIPO_AUTORIZACION = [
-  "Gestión administrativa (hasta 15 %)",
-  "Titular de la entidad (hasta 30 %)",
-  "Previa de la Contraloría (hasta 50 %)",
-];
-export const INCONSISTENCIA = [
-  "—",
-  "Falta la autorización de la gestión administrativa",
-  "Falta la autorización del titular de la entidad",
-  "Falta la autorización previa de la Contraloría",
-  "Excede el tope legal del 50 %",
-  "El deductivo excede su adicional",
-  "Plazo no sustentado",
-  "El monto no coincide con el monto vigente",
-];
+export const SIN_AUTORIZACION = "0x" + "0".repeat(64);
 
 /** Contrato desplegado, conectado a una cuenta del nodo (que firma) o solo de lectura. */
 export async function contrato(nombre, direccion, cuenta) {
@@ -42,7 +26,7 @@ export async function fabrica(nombre, cuenta) {
   return new ContractFactory(abi, bytecode, await proveedor.getSigner(cuenta));
 }
 
-/** SHA-256 calculado en el navegador, en formato bytes32 (RNF01). */
+/** Huella digital SHA-256 calculada en el navegador, en el formato de la red (RNF01). */
 export async function calcularHash(bytes) {
   const resumen = await crypto.subtle.digest("SHA-256", bytes);
   return (
@@ -53,11 +37,11 @@ export async function calcularHash(bytes) {
   );
 }
 
-/** Convierte soles escritos por el usuario ("1250.5") a céntimos. */
+/** Convierte soles escritos por el usuario ("1,250,000.50" o "1250000.5") a céntimos. */
 export function aCentimos(texto) {
-  const limpio = String(texto).trim().replace(/,/g, "");
+  const limpio = String(texto).trim().replace(/[\s,]/g, "");
   if (!/^\d+(\.\d{1,2})?$/.test(limpio)) {
-    throw new Error("Monto inválido: use soles con hasta dos decimales");
+    throw new Error("Escriba el monto en soles, con hasta dos decimales. Por ejemplo: 250000.50");
   }
   const [enteros, decimales = ""] = limpio.split(".");
   return BigInt(enteros) * 100n + BigInt(decimales.padEnd(2, "0"));
@@ -71,22 +55,41 @@ export function aSoles(centimos) {
 
 export function aFecha(segundos) {
   const valor = Number(segundos);
-  return valor === 0 ? "—" : new Date(valor * 1000).toLocaleString("es-PE");
+  if (valor === 0) {
+    return "—";
+  }
+  return new Date(valor * 1000).toLocaleString("es-PE", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 }
 
 export function abreviar(texto) {
-  return texto ? `${texto.slice(0, 10)}…${texto.slice(-6)}` : "—";
+  return texto ? `${texto.slice(0, 8)}…${texto.slice(-6)}` : "—";
 }
 
-/** Mensaje legible de un error de transacción, con el error propio del contrato si lo hay. */
+/** Nombre del error propio del contrato, si la operación fue rechazada por una regla. */
+function errorDelContrato(error) {
+  return (
+    error?.revert?.name ??
+    /custom error '(\w+)\(/.exec(error?.message ?? "")?.[1] ??
+    /reverted with custom error '(\w+)/.exec(error?.info?.error?.message ?? "")?.[1]
+  );
+}
+
+/** Mensaje claro de un error; el detalle técnico queda aparte para quien lo necesite. */
 export function mensajeError(error) {
-  if (error?.revert?.name) {
-    const argumentos = error.revert.args?.length
-      ? ` (${error.revert.args.map(String).join(", ")})`
-      : "";
-    return `El contrato rechazó la operación: ${error.revert.name}${argumentos}`;
+  const nombre = errorDelContrato(error);
+  if (nombre && ERRORES[nombre]) {
+    return { mensaje: ERRORES[nombre], detalle: nombre };
   }
-  return error?.shortMessage ?? error?.message ?? String(error);
+  if (error instanceof Error && !error.code && !nombre) {
+    return { mensaje: error.message, detalle: "" };
+  }
+  return {
+    mensaje: "No se pudo completar la operación. Verifique que el sistema esté en funcionamiento e intente de nuevo.",
+    detalle: nombre ?? error?.shortMessage ?? error?.message ?? String(error),
+  };
 }
 
 /** Envía una transacción y espera su confirmación. */

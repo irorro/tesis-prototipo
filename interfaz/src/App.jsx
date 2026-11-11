@@ -4,6 +4,8 @@ import { ROL, contrato, despliegue, proveedor } from "./cadena.js";
 import { PanelAdministrador } from "./componentes/PanelAdministrador.jsx";
 import { PanelObra } from "./componentes/PanelObra.jsx";
 import { PanelOrgano } from "./componentes/PanelOrgano.jsx";
+import { SelectorPerfil } from "./componentes/SelectorPerfil.jsx";
+import { PERFILES } from "./textos.js";
 
 const CLAVE_CUENTA = "tesis-prototipo:cuenta";
 
@@ -12,6 +14,14 @@ function leerCuentaGuardada() {
     return localStorage.getItem(CLAVE_CUENTA) ?? "";
   } catch {
     return "";
+  }
+}
+
+function guardarCuenta(cuenta) {
+  try {
+    localStorage.setItem(CLAVE_CUENTA, cuenta);
+  } catch {
+    // Recordar el perfil es opcional.
   }
 }
 
@@ -34,9 +44,9 @@ export default function App() {
       setActores(listaActores);
       setObras(listaObras);
       setError("");
-    } catch (motivo) {
+    } catch {
       setError(
-        `No se pudo conectar con el nodo o el repositorio. ¿Están corriendo y se ejecutó el despliegue? (${motivo.message})`,
+        "No se pudo conectar con el sistema. Verifique que el nodo y el repositorio de documentos estén en funcionamiento.",
       );
     }
   }, []);
@@ -45,24 +55,20 @@ export default function App() {
     cargar();
   }, [cargar]);
 
-  // El rol de la cuenta se consulta en la cadena: la interfaz no decide los permisos.
+  // El papel de la persona se consulta en el registro compartido: la interfaz no decide los permisos.
   useEffect(() => {
     if (!cuenta || cuentas.length === 0) {
       setVista(null);
       return;
     }
-    try {
-      localStorage.setItem(CLAVE_CUENTA, cuenta);
-    } catch {
-      // La preferencia es opcional.
-    }
+    guardarCuenta(cuenta);
     (async () => {
       const controlAcceso = await contrato("ControlAcceso", despliegue.controlAcceso);
       if (cuenta === despliegue.administrador.toLowerCase()) {
-        return setVista({ tipo: "administrador" });
+        return setVista({ tipo: "administrador", rol: "Administrador" });
       }
       if (await controlAcceso.esOrganoControl(cuenta)) {
-        return setVista({ tipo: "organo" });
+        return setVista({ tipo: "organo", rol: "OrganoControl" });
       }
       const conRol = [];
       for (const obra of obras) {
@@ -71,61 +77,86 @@ export default function App() {
           conRol.push({ obra: await obtenerObra(obra.codigo), rol: ROL[rol] });
         }
       }
-      setVista({ tipo: "actor", obras: conRol });
+      setVista({ tipo: "actor", obras: conRol, rol: conRol[0]?.rol ?? "SinRol" });
     })();
   }, [cuenta, cuentas, obras]);
 
-  const etiquetaCuenta = (item, indice) => {
-    const conocidos = actores.filter((actor) => actor.cuenta === item);
-    if (item === despliegue.administrador.toLowerCase()) {
-      return `Cuenta ${indice} · Administrador`;
-    }
-    if (conocidos.length === 0) {
-      return `Cuenta ${indice} · sin rol asignado`;
-    }
-    return `Cuenta ${indice} · ${conocidos.map((actor) => `${actor.nombre} (${actor.rol})`).join(", ")}`;
+  const persona = actores.find((actor) => actor.cuenta === cuenta);
+  const cambiarPerfil = () => {
+    guardarCuenta("");
+    setVista(null);
+    setCuenta("");
   };
 
   return (
-    <div className="pagina">
+    <>
       <header className="cabecera">
-        <div>
-          <h1>Fiscalización de obras con blockchain</h1>
-          <p className="detalle">
-            Prototipo de tesis · red local {despliegue.chainId} · sin criptomoneda real
-          </p>
+        <div className="cabecera-contenido">
+          <div className="marca">
+            <span className="marca-simbolo" aria-hidden="true">
+              GC
+            </span>
+            <div>
+              <h1>Registro verificable de contratos de obra</h1>
+              <p className="marca-detalle">Gobierno Regional de Cusco · Prototipo de tesis</p>
+            </div>
+          </div>
+          {cuenta && vista && (
+            <div className="perfil-actual">
+              <div>
+                <p className="marca-detalle">Perfil actual</p>
+                <p>
+                  <strong>
+                    {vista.rol === "Administrador" ? "Administración del sistema" : (persona?.nombre ?? "Sin nombre registrado")}
+                  </strong>{" "}
+                  · {PERFILES[vista.rol].nombre}
+                </p>
+              </div>
+              <button className="boton boton-secundario" onClick={cambiarPerfil}>
+                Cambiar de perfil
+              </button>
+            </div>
+          )}
         </div>
-        <label className="campo">
-          <span>Operar como</span>
-          <select value={cuenta} onChange={(e) => setCuenta(e.target.value)}>
-            <option value="">Elegir una cuenta de prueba</option>
-            {cuentas.map((item, indice) => (
-              <option key={item} value={item}>
-                {etiquetaCuenta(item, indice)}
-              </option>
-            ))}
-          </select>
-        </label>
       </header>
-      <p className="aviso">
-        Prototipo: la cuenta se elige aquí y el nodo local firma con ella. No hay autenticación de personas.
-      </p>
-      {error && <p className="mensaje mensaje-error">{error}</p>}
-      <main>
-        {!cuenta && <p>Elija una cuenta para operar con su rol.</p>}
+      <main className="contenido">
+        <p className="aviso-prototipo">
+          <strong>Entorno de demostración.</strong> Los datos son de ejemplo y no hay dinero real. Cualquier persona
+          puede elegir un perfil; en un uso real, cada persona entraría con su propia firma digital.
+        </p>
+        {error && (
+          <div className="mensaje mensaje-error" role="alert">
+            {error}
+          </div>
+        )}
+        {!cuenta && cuentas.length > 0 && (
+          <SelectorPerfil cuentas={cuentas} actores={actores} obras={obras} alElegir={setCuenta} />
+        )}
+        {cuenta && !vista && <p role="status">Cargando su perfil…</p>}
         {vista?.tipo === "administrador" && (
-          <PanelAdministrador cuenta={cuenta} cuentas={cuentas} obras={obras} alCambiar={cargar} />
+          <PanelAdministrador cuenta={cuenta} cuentas={cuentas} obras={obras} actores={actores} alCambiar={cargar} />
         )}
         {vista?.tipo === "organo" && <PanelOrgano obras={obras} />}
         {vista?.tipo === "actor" &&
           (vista.obras.length === 0 ? (
-            <p>Esta cuenta no tiene rol en ninguna obra: el control de acceso no le permite operar.</p>
+            <section className="tarjeta">
+              <h2>Este perfil no tiene obras asignadas</h2>
+              <p>
+                El sistema no le permite registrar ni firmar nada, porque no tiene un papel en ninguna obra. Así se
+                comprueba que solo actúan las personas autorizadas.
+              </p>
+              <div className="acciones">
+                <button className="boton" onClick={cambiarPerfil}>
+                  Elegir otro perfil
+                </button>
+              </div>
+            </section>
           ) : (
             vista.obras.map(({ obra, rol }) => (
               <PanelObra key={`${obra.codigo}-${cuenta}`} obra={obra} cuenta={cuenta} rol={rol} />
             ))
           ))}
       </main>
-    </div>
+    </>
   );
 }
