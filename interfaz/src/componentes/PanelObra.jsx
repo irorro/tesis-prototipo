@@ -1,6 +1,7 @@
 // Vista de una obra para el representante, el residente o el supervisor.
 import { useCallback, useEffect, useState } from "react";
 import { registrarConDocumento, revisarDocumento, urlDocumento } from "../api.js";
+import { leerConstancias } from "../consultas.js";
 import {
   SIN_AUTORIZACION,
   aCentimos,
@@ -20,6 +21,7 @@ import {
 import {
   Campo,
   CampoArchivo,
+  Constancia,
   Dato,
   DetalleTecnico,
   Glosario,
@@ -46,6 +48,7 @@ async function cargarObra(obra, cuenta) {
     yaFirmo: (await notarizacion.fechaFirma(cuenta)) !== 0n,
     modificaciones: [],
     vigentes: null,
+    constancias: estado === 0 ? null : await leerConstancias(obra),
   };
   if (estado === 2) {
     const total = Number(await verificacion.totalModificaciones());
@@ -217,6 +220,11 @@ export function PanelObra({ obra, cuenta, rol }) {
               ) : (
                 <Insignia>Firma pendiente</Insignia>
               )}
+              {firmante.fecha !== 0n && datos.constancias?.firmas[firmante.cuenta] && (
+                <span className="firma-sello">
+                  Firma sellada en el bloque N.° {datos.constancias.firmas[firmante.cuenta].bloque}
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -260,6 +268,12 @@ export function PanelObra({ obra, cuenta, rol }) {
               </button>
             )}
           </div>
+        )}
+        {datos.registro && (
+          <Constancia
+            titulo="Contrato sellado en la cadena"
+            sello={datos.constancias?.documentos[datos.registro.hashDocumento]}
+          />
         )}
         {datos.registro && (
           <DetalleTecnico etiqueta="Ver la huella digital del contrato" valor={datos.registro.hashDocumento} />
@@ -314,6 +328,7 @@ export function PanelObra({ obra, cuenta, rol }) {
           />
           <ListaModificaciones
             modificaciones={datos.modificaciones}
+            constancias={datos.constancias}
             rol={rol}
             ocupado={estadoAccion.ocupado}
             alValidar={(id, hash) =>
@@ -457,7 +472,7 @@ function Medidor({ montoOriginal, adicionales, deductivos }) {
   );
 }
 
-function ListaModificaciones({ modificaciones, rol, ocupado, alValidar, alAutorizar }) {
+function ListaModificaciones({ modificaciones, constancias, rol, ocupado, alValidar, alAutorizar }) {
   if (modificaciones.length === 0) {
     return <p className="subtitulo">Todavía no se ha presentado ninguna modificación.</p>;
   }
@@ -492,6 +507,13 @@ function ListaModificaciones({ modificaciones, rol, ocupado, alValidar, alAutori
               {tipo === 0 && <span>Autorizaciones: {autorizadas.join(", ") || "ninguna"}</span>}
               <span>Presentada: {aFecha(modificacion.fechaPresentacion)}</span>
               {estado !== 0 && <span>Evaluada: {aFecha(modificacion.fechaEvaluacion)}</span>}
+            </div>
+            <div className="constancias">
+              <Constancia titulo="Presentación sellada" sello={constancias?.presentadas[id]} />
+              <Constancia
+                titulo={estado === 2 ? "Inconsistencia sellada" : "Aprobación sellada"}
+                sello={constancias?.evaluadas[id]}
+              />
             </div>
             {estado === 2 && motivo && (
               <p className="explicacion">

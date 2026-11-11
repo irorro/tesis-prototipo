@@ -5,6 +5,7 @@ import { PanelAdministrador } from "./componentes/PanelAdministrador.jsx";
 import { PanelObra } from "./componentes/PanelObra.jsx";
 import { PanelOrgano } from "./componentes/PanelOrgano.jsx";
 import { SelectorPerfil } from "./componentes/SelectorPerfil.jsx";
+import { EstadoRed } from "./componentes/ui.jsx";
 import { PERFILES } from "./textos.js";
 
 const CLAVE_CUENTA = "tesis-prototipo:cuenta";
@@ -101,6 +102,7 @@ export default function App() {
               <p className="marca-detalle">Gobierno Regional de Cusco · Prototipo de tesis</p>
             </div>
           </div>
+          <EstadoRed />
           {cuenta && vista && (
             <div className="perfil-actual">
               <div>

@@ -16,6 +16,12 @@
   --exito: #198038;
   --error: #da1e28;
   --error-relleno: #fff1f1;
+  --advertencia: #8e6a00;
+  --advertencia-borde: #f1c21b;
+  --advertencia-relleno: #fcf4d6;
+  --cadena: #6929c4;
+  --cadena-relleno: #f6f2ff;
+  --gris-10: #e0e0e0;
   --borde-campo: #8d8d8d;
   color-scheme: light;
   font-family: "IBM Plex Sans", Arial, sans-serif;
@@ -647,44 +653,470 @@ details.ayuda dd {
 }
 
 /* Historial */
-.historial {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 16px;
-  border-left: 1px solid var(--linea);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+/* Estado de la red en la cabecera */
+.estado-red {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: 0.8125rem;
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  background: var(--neutro);
+  border: 1px solid var(--gris-10);
+  white-space: nowrap;
 }
 
-.historial li {
+.estado-red-punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--exito);
+  box-shadow: 0 0 0 3px rgb(25 128 56 / 0.18);
+}
+
+.estado-red-caida {
+  color: var(--error);
+  background: var(--error-relleno);
+}
+
+.estado-red-caida .estado-red-punto {
+  background: var(--error);
+  box-shadow: none;
+}
+
+.antetitulo {
+  color: var(--texto-secundario);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+/* Botón con aspecto de enlace (copiar, elegir una fila) */
+.boton-texto {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--principal);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.boton-texto:hover {
+  color: var(--principal-activo);
+}
+
+/* Constancia de registro en la cadena */
+.constancias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.constancia {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--cadena-relleno);
+  border-left: 3px solid var(--cadena);
+  font-size: 0.8125rem;
+  min-width: 0;
+}
+
+.constancias .constancia {
+  flex: 1 1 260px;
+}
+
+.constancia-sello {
+  color: var(--cadena);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.constancia-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.constancia-titulo {
+  font-weight: 600;
+  color: var(--cadena);
+}
+
+.constancia-detalle {
+  color: var(--texto-secundario);
+}
+
+.firma-sello {
+  font-size: 0.75rem;
+  color: var(--cadena);
+}
+
+/* Tablero de fiscalización */
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--gris-10);
+  border: 1px solid var(--gris-10);
+}
+
+.indicador {
+  background: var(--fondo);
+  padding: 12px 16px;
+}
+
+.indicador dt {
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+}
+
+.indicador dd {
+  margin: 4px 0 0;
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.indicador-alerta {
+  box-shadow: inset 0 3px 0 var(--error);
+}
+
+.indicador-alerta dd {
+  color: var(--error);
+  font-weight: 400;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tabla th,
+.tabla td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--gris-10);
+  vertical-align: top;
+}
+
+.tabla thead th {
+  background: var(--neutro);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabla tbody th {
+  font-weight: 400;
+}
+
+.tabla tbody tr {
+  cursor: pointer;
+}
+
+.tabla tbody tr:hover {
+  background: var(--neutro);
+}
+
+.tabla .numero {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla .fila-elegida {
+  background: var(--principal-relleno);
+  box-shadow: inset 3px 0 0 var(--principal);
+}
+
+.tabla .boton-texto {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabla-detalle {
+  display: block;
+  color: var(--texto-secundario);
+  font-size: 0.8125rem;
+}
+
+.mini-tramo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.mini-tramo-barra {
+  position: relative;
+  width: 90px;
+  height: 8px;
+  background: var(--gris-10);
+}
+
+.mini-tramo-relleno {
+  display: block;
+  height: 100%;
+  background: var(--obra);
+}
+
+.mini-tramo-medio {
+  background: var(--advertencia-borde);
+}
+
+.mini-tramo-alerta {
+  background: var(--error);
+}
+
+.mini-tramo-marca {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-left: 1px solid var(--linea);
+}
+
+/* Indicadores de alerta */
+.alertas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alertas ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.alerta {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 12px;
+  border-left: 3px solid var(--principal);
+  background: var(--principal-relleno);
+  font-size: 0.875rem;
+}
+
+.alerta-regla {
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 112px;
+}
+
+.alerta-alta {
+  border-left-color: var(--error);
+  background: var(--error-relleno);
+}
+
+.alerta-alta .alerta-regla {
+  color: var(--error);
+}
+
+.alerta-media {
+  border-left-color: var(--advertencia-borde);
+  background: var(--advertencia-relleno);
+}
+
+.alerta-media .alerta-regla {
+  color: var(--advertencia);
+}
+
+.alerta-ok {
+  border-left-color: var(--exito);
+  background: #defbe6;
+}
+
+.insignia-advertencia {
+  color: var(--advertencia);
+  background: var(--advertencia-relleno);
+  border-color: var(--advertencia-borde);
+}
+
+/* Verificación por pasos */
+.pasos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.paso {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--gris-10);
+  animation: aparecer 0.25s ease-out;
+}
+
+.paso-icono {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.paso-ok .paso-icono {
+  background: var(--exito);
+}
+
+.paso-fallo .paso-icono {
+  background: var(--error);
+}
+
+.paso-advertencia .paso-icono {
+  background: var(--advertencia-borde);
+  color: var(--texto);
+}
+
+.paso-detalle {
+  color: var(--texto-secundario);
+  font-size: 0.875rem;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paso {
+    animation: none;
+  }
+}
+
+/* Historia de la obra: línea de tiempo con filtros */
+.barra-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--borde-suave);
+  border-radius: 16px;
+  background: var(--fondo);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.filtro-activo {
+  background: var(--texto);
+  border-color: var(--texto);
+  color: #fff;
+}
+
+.filtro-cuenta {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.linea-tiempo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   position: relative;
 }
 
-.historial li::before {
+.linea-tiempo::before {
   content: "";
   position: absolute;
-  left: -21px;
-  top: 6px;
-  width: 9px;
-  height: 9px;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  border-left: 2px solid var(--gris-10);
+}
+
+.hito {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.hito-punto {
+  position: relative;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  border-radius: 50%;
   background: var(--fondo);
-  border: 1px solid var(--linea);
+  border: 3px solid var(--principal);
 }
 
-.historial-alerta::before {
-  border-color: var(--error) !important;
-  background: var(--error) !important;
+.hito-firma .hito-punto {
+  border-color: var(--obra);
 }
 
-.historial-fecha {
+.hito-exito .hito-punto {
+  border-color: var(--exito);
+  background: var(--exito);
+}
+
+.hito-alerta .hito-punto {
+  border-color: var(--error);
+  background: var(--error);
+}
+
+.hito-cuerpo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hito-alerta .hito-cuerpo p {
+  color: var(--error);
+}
+
+.hito-fecha,
+.hito-quien {
+  font-size: 0.8125rem;
   color: var(--texto-secundario);
+}
+
+.hito-sello {
   font-size: 0.75rem;
-}
-
-.historial-quien {
-  color: var(--texto-secundario);
-  font-size: 0.875rem;
+  color: var(--cadena);
 }
 
 .resultado-verificacion {

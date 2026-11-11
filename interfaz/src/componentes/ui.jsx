@@ -1,6 +1,6 @@
 // Piezas comunes de la interfaz: mensajes, campos, archivos, insignias y ayuda.
 import { useEffect, useId, useRef, useState } from "react";
-import { mensajeError } from "../cadena.js";
+import { abreviar, aFecha, mensajeError, proveedor } from "../cadena.js";
 import { GLOSARIO } from "../textos.js";
 
 /** Ejecuta una operación y muestra su resultado en lenguaje claro; al terminar bien, llama a alTerminar. */
@@ -128,5 +128,92 @@ export function DetalleTecnico({ etiqueta, valor }) {
       <summary>{etiqueta}</summary>
       <code>{valor}</code>
     </details>
+  );
+}
+
+/** Botón para copiar una huella o una transacción, para buscarla luego en el monitor de la red. */
+export function Copiar({ valor, etiqueta = "Copiar" }) {
+  const [copiado, setCopiado] = useState(false);
+  return (
+    <button
+      type="button"
+      className="boton-texto"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(valor);
+          setCopiado(true);
+          setTimeout(() => setCopiado(false), 1500);
+        } catch {
+          // Si el navegador no permite copiar, el valor sigue a la vista.
+        }
+      }}
+    >
+      {copiado ? "Copiado" : etiqueta}
+    </button>
+  );
+}
+
+/**
+ * Constancia de registro: en qué bloque y en qué transacción quedó sellado un dato. Equivale a la
+ * página de una transacción en un explorador de bloques, en el lenguaje de la persona usuaria.
+ */
+export function Constancia({ sello, titulo = "Sellado en la cadena" }) {
+  if (!sello) {
+    return null;
+  }
+  return (
+    <div className="constancia">
+      <span className="constancia-sello" aria-hidden="true">
+        ⛓
+      </span>
+      <div className="constancia-texto">
+        <span className="constancia-titulo">
+          {titulo} · bloque N.° {sello.bloque}
+        </span>
+        <span className="constancia-detalle">
+          {aFecha(sello.fecha)} · transacción <code title={sello.transaccion}>{abreviar(sello.transaccion)}</code>{" "}
+          <Copiar valor={sello.transaccion} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Estado de la conexión con la red: se ve si el nodo responde y en qué bloque va. */
+export function EstadoRed() {
+  const [bloque, setBloque] = useState(null);
+  const [conectado, setConectado] = useState(true);
+
+  useEffect(() => {
+    let activo = true;
+    let temporizador;
+    async function consultar() {
+      try {
+        const numero = await proveedor.getBlockNumber();
+        if (activo) {
+          setBloque(numero);
+          setConectado(true);
+        }
+      } catch {
+        if (activo) {
+          setConectado(false);
+        }
+      }
+      if (activo) {
+        temporizador = setTimeout(consultar, 2000);
+      }
+    }
+    consultar();
+    return () => {
+      activo = false;
+      clearTimeout(temporizador);
+    };
+  }, []);
+
+  return (
+    <span className={`estado-red${conectado ? "" : " estado-red-caida"}`} role="status">
+      <span className="estado-red-punto" aria-hidden="true" />
+      {conectado ? `Red local en línea · bloque N.° ${bloque ?? "…"}` : "Sin conexión con la red"}
+    </span>
   );
 }
