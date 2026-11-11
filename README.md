@@ -72,6 +72,13 @@ Luego se abre `http://127.0.0.1:5173` y se elige el perfil con el que se opera. 
 muestra en tiempo real los bloques, su enlace, el flujo de cada operación por las capas del prototipo y
 la actividad de la red.
 
+Para ver en otra pantalla cómo fluye cada operación por la red, se levanta además el monitor, que se
+abre en `http://127.0.0.1:5174`. El detalle está en [docs/monitor.md](docs/monitor.md).
+
+```bash
+npm run monitor
+```
+
 - **Red local:** `127.0.0.1:8545` (chainId 31337) con 20 cuentas de prueba, sin redes públicas ni criptomoneda real.
 - **Despliegue:** despliega los contratos en orden, registra las obras de `datos/obras-ejemplo.json` y deja
   el repositorio documental en su estado inicial. Esos datos son **ficticios** y deben reemplazarse por
@@ -97,7 +104,9 @@ la actividad de la red.
 | `evaluacion/` | Escenarios de evaluación y la preparación de su estado inicial |
 | `repositorio/` | Repositorio documental: SQLite, carpeta de archivos y su API |
 | `interfaz/` | Interfaz web por rol (React y Vite) |
+| `monitor/` | Monitor de la red: bloques, transacciones y flujo en vivo (aplicación aparte) |
 | `datos/` | Datos de ejemplo de las obras |
 | `evidencias/` | Salida de las pruebas por iteración e informes de evaluación |
 | `docs/iteraciones/` | Resumen de cada iteración |
 | `docs/evaluacion.md` | Diseño de la evaluación y sus escenarios |
+| `docs/monitor.md` | Qué muestra el monitor de la red y de dónde salen sus datos |

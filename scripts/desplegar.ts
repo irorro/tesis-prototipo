@@ -2,7 +2,7 @@
 //   npx hardhat node                                       (en otra terminal)
 //   npx hardhat run scripts/desplegar.ts --network localhost
 // Registra las obras de datos/obras-ejemplo.json en la cadena y en el repositorio documental, y
-// escribe las direcciones y las ABI en interfaz/src/generado/.
+// escribe las direcciones y las ABI en interfaz/src/generado/ y monitor/src/generado/.
 import hre, { network } from "hardhat";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -95,8 +95,6 @@ for (const obra of datos.obras) {
 }
 repositorio.cerrar();
 
-const carpetaGenerada = raiz("interfaz/src/generado");
-mkdirSync(carpetaGenerada, { recursive: true });
 const contratos = Object.fromEntries(
   await Promise.all(
     ["ControlAcceso", "NotarizacionObra", "VerificacionObra"].map(
@@ -107,21 +105,17 @@ const contratos = Object.fromEntries(
     ),
   ),
 );
-writeFileSync(
-  `${carpetaGenerada}/contratos.json`,
-  JSON.stringify(contratos, null, 2),
-);
-writeFileSync(
-  `${carpetaGenerada}/despliegue.json`,
-  JSON.stringify(
-    {
-      chainId: Number(chainId),
-      administrador: cuentas[0],
-      controlAcceso: direccionControlAcceso,
-      obras,
-    },
-    null,
-    2,
-  ),
-);
-console.log(`Interfaz configurada en ${carpetaGenerada}`);
+const configuracion = {
+  chainId: Number(chainId),
+  administrador: cuentas[0],
+  controlAcceso: direccionControlAcceso,
+  obras,
+};
+// La interfaz y el monitor de la red leen la misma configuración.
+for (const aplicacion of ["interfaz", "monitor"]) {
+  const carpetaGenerada = raiz(`${aplicacion}/src/generado`);
+  mkdirSync(carpetaGenerada, { recursive: true });
+  writeFileSync(`${carpetaGenerada}/contratos.json`, JSON.stringify(contratos, null, 2));
+  writeFileSync(`${carpetaGenerada}/despliegue.json`, JSON.stringify(configuracion, null, 2));
+  console.log(`Configuración escrita en ${carpetaGenerada}`);
+}

@@ -1,0 +1,427 @@
+/* Tema oscuro de IBM Carbon (Gray 100) con IBM Plex, coherente con la interfaz del prototipo. */
+:root {
+  --fondo: #161616;
+  --capa: #262626;
+  --capa-2: #393939;
+  --borde: #393939;
+  --borde-fuerte: #525252;
+  --texto: #f4f4f4;
+  --texto-secundario: #c6c6c6;
+  --texto-tenue: #8d8d8d;
+  --principal: #4589ff;
+  --obra: #08bdba;
+  --exito: #42be65;
+  --error: #fa4d56;
+  --aviso: #f1c21b;
+  color-scheme: dark;
+  font-family: "IBM Plex Sans", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+.mono {
+  font-family: "IBM Plex Mono", Consolas, monospace;
+}
+
+:focus-visible {
+  outline: 2px solid var(--principal);
+  outline-offset: 2px;
+}
+
+/* Cabecera */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--borde);
+  background: var(--capa);
+}
+
+.cabecera-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cabecera-detalle {
+  color: var(--texto-tenue);
+  font-size: 0.8125rem;
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--texto-secundario);
+}
+
+.punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--texto-tenue);
+}
+
+.punto-vivo {
+  background: var(--exito);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .punto-vivo {
+    animation: latido 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes latido {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.boton {
+  font: inherit;
+  font-size: 0.8125rem;
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 1px solid var(--borde-fuerte);
+  background: var(--capa-2);
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.boton:hover {
+  border-color: var(--principal);
+}
+
+.boton-activo {
+  background: var(--principal);
+  border-color: var(--principal);
+  color: #fff;
+}
+
+select.boton {
+  padding-right: 8px;
+}
+
+/* Rejilla del tablero */
+.tablero {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 20px 20px;
+}
+
+.panel {
+  background: var(--capa);
+  border: 1px solid var(--borde);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.panel-ancho {
+  grid-column: 1 / -1;
+}
+
+.panel-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.panel-nota {
+  color: var(--texto-tenue);
+  font-size: 0.75rem;
+}
+
+/* Indicadores */
+.indicadores {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.indicador {
+  background: var(--capa);
+  border: 1px solid var(--borde);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.indicador-etiqueta {
+  color: var(--texto-tenue);
+  font-size: 0.75rem;
+}
+
+.indicador-valor {
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicador-detalle {
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+}
+
+/* Grafo de flujo */
+.grafo svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+}
+
+.leyenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leyenda i {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+}
+
+/* Cinta de operaciones */
+.cinta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  max-height: 452px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cinta li {
+  display: grid;
+  grid-template-columns: 4px 1fr;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--borde);
+  font-size: 0.8125rem;
+}
+
+.cinta-barra {
+  align-self: stretch;
+}
+
+.cinta-linea {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cinta-funcion {
+  font-weight: 500;
+}
+
+.cinta-detalle {
+  color: var(--texto-tenue);
+  font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinta-nueva {
+    animation: entrada 0.6s ease-out;
+  }
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Cadena de bloques */
+.cadena {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-behavior: smooth;
+}
+
+.bloque {
+  flex: 0 0 188px;
+  background: var(--capa-2);
+  border: 1px solid var(--borde-fuerte);
+  border-top: 3px solid var(--borde-fuerte);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.bloque:hover,
+.bloque-elegido {
+  border-color: var(--principal);
+}
+
+.bloque-numero {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.enlace {
+  flex: 0 0 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  color: var(--exito);
+}
+
+.enlace::before {
+  content: "";
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+}
+
+.enlace-roto {
+  color: var(--error);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bloque-nuevo {
+    animation: aparicion 0.7s ease-out;
+  }
+}
+
+@keyframes aparicion {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* Actividad y detalle */
+.actividad svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.detalle dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.detalle dt {
+  color: var(--texto-tenue);
+}
+
+.detalle dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.detalle ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detalle li {
+  border-left: 3px solid var(--borde-fuerte);
+  padding: 4px 0 4px 10px;
+  font-size: 0.8125rem;
+}
+
+.detalle li p + p {
+  color: var(--texto-secundario);
+  font-size: 0.75rem;
+}
+
+.vacio {
+  color: var(--texto-tenue);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 900px) {
+  .tablero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .cabecera {
+    padding: 12px;
+  }
+}

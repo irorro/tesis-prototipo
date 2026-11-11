@@ -33,3 +33,6 @@ Thumbs.db
 /interfaz/src/generado
 /interfaz/node_modules
 /interfaz/dist
+/monitor/node_modules
+/monitor/dist
+/monitor/src/generado

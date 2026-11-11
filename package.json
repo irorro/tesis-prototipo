@@ -28,6 +28,7 @@
     "repositorio": "node --disable-warning=ExperimentalWarning repositorio/servidor.js",
     "interfaz": "npm --prefix interfaz run dev",
     "demostracion": "hardhat run scripts/demostracion.ts --network localhost",
-    "evaluar": "hardhat run scripts/evaluar.ts"
+    "evaluar": "hardhat run scripts/evaluar.ts",
+    "monitor": "npm --prefix monitor run dev"
   }
 }
