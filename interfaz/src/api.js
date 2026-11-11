@@ -29,12 +29,18 @@ export const registrarActor = (actor) =>
   }).then(respuestaJson);
 
 /**
- * Flujo de la operación: calcula el SHA-256 en el navegador y guarda el archivo en el
- * repositorio, que comprueba que el hash coincide. Devuelve el hash para la transacción.
+ * Flujo de una operación con documento: calcula el SHA-256 en el navegador, simula la operación
+ * en el contrato, guarda el archivo en el repositorio (que comprueba el hash) y recién entonces
+ * envía la transacción. Si el contrato la rechazaría, falla en la simulación y no se guarda nada.
+ *
+ * @param funcion Función del contrato, conectada a la cuenta que firma.
+ * @param argumentos Recibe el hash y devuelve los argumentos de la función.
  */
-export async function guardarDocumento(archivo, codigoObra, tipo) {
+export async function registrarConDocumento(archivo, codigoObra, tipo, funcion, argumentos) {
   const bytes = await archivo.arrayBuffer();
   const hash = await calcularHash(bytes);
+  await funcion.staticCall(...argumentos(hash));
+
   const parametros = new URLSearchParams({
     obra: codigoObra,
     tipo,
@@ -45,6 +51,8 @@ export async function guardarDocumento(archivo, codigoObra, tipo) {
     headers: { "x-sha256": hash },
     body: bytes,
   }).then(respuestaJson);
+
+  await (await funcion(...argumentos(hash))).wait();
   return hash;
 }
 

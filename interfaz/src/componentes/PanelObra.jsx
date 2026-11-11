@@ -1,6 +1,6 @@
 // Vista de una obra para el representante, el residente o el supervisor.
 import { useCallback, useEffect, useState } from "react";
-import { guardarDocumento, revisarDocumento, urlDocumento } from "../api.js";
+import { registrarConDocumento, revisarDocumento, urlDocumento } from "../api.js";
 import {
   SIN_AUTORIZACION,
   aCentimos,
@@ -273,9 +273,12 @@ export function PanelObra({ obra, cuenta, rol }) {
                 "Contrato registrado. Ahora deben firmarlo usted, el supervisor y el representante.",
                 async () => {
                   const montoCentimos = aCentimos(monto);
-                  const hash = await guardarDocumento(archivo, obra.codigo, "contrato");
                   const notarizacion = await contrato("NotarizacionObra", obra.notarizacion, cuenta);
-                  await enviar(notarizacion.registrarContrato(hash, montoCentimos, BigInt(plazo)));
+                  await registrarConDocumento(archivo, obra.codigo, "contrato", notarizacion.registrarContrato, (hash) => [
+                    hash,
+                    montoCentimos,
+                    BigInt(plazo),
+                  ]);
                 },
               )
             }
@@ -328,9 +331,12 @@ export function PanelObra({ obra, cuenta, rol }) {
                 `Registrando la autorización del adicional N.° ${id}`,
                 `Autorización registrada para el adicional N.° ${id}.`,
                 async () => {
-                  const hash = await guardarDocumento(archivo, obra.codigo, "autorizacion");
                   const verificacion = await contrato("VerificacionObra", obra.verificacion, cuenta);
-                  await enviar(verificacion.registrarAutorizacion(id, tipo, hash));
+                  await registrarConDocumento(archivo, obra.codigo, "autorizacion", verificacion.registrarAutorizacion, (hash) => [
+                    id,
+                    tipo,
+                    hash,
+                  ]);
                 },
               )
             }
@@ -350,19 +356,17 @@ export function PanelObra({ obra, cuenta, rol }) {
                   async () => {
                     const montos = tipo === 2 ? null : aCentimos(valores.monto);
                     const nombres = ["adicional", "deductivo", "ampliacion", "liquidacion"];
-                    const hash = await guardarDocumento(archivo, obra.codigo, nombres[tipo]);
                     const verificacion = await contrato("VerificacionObra", obra.verificacion, cuenta);
-                    if (tipo === 0) {
-                      await enviar(verificacion.presentarAdicional(hash, montos));
-                    } else if (tipo === 1) {
-                      await enviar(verificacion.presentarDeductivo(hash, montos, BigInt(valores.idAdicional)));
-                    } else if (tipo === 2) {
-                      await enviar(
-                        verificacion.presentarAmpliacion(hash, BigInt(valores.dias), BigInt(valores.plazoTotal)),
-                      );
-                    } else {
-                      await enviar(verificacion.presentarLiquidacion(hash, montos));
-                    }
+                    const [funcion, argumentos] = [
+                      [verificacion.presentarAdicional, (hash) => [hash, montos]],
+                      [verificacion.presentarDeductivo, (hash) => [hash, montos, BigInt(valores.idAdicional)]],
+                      [
+                        verificacion.presentarAmpliacion,
+                        (hash) => [hash, BigInt(valores.dias), BigInt(valores.plazoTotal)],
+                      ],
+                      [verificacion.presentarLiquidacion, (hash) => [hash, montos]],
+                    ][tipo];
+                    await registrarConDocumento(archivo, obra.codigo, nombres[tipo], funcion, argumentos);
                   },
                 )
               }
