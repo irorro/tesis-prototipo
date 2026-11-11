@@ -68,9 +68,7 @@ Para ver un ciclo ya en curso, antes de abrir la interfaz se puede cargar el esc
 npm run demostracion
 ```
 
-Luego se abre `http://127.0.0.1:5173` y se elige el perfil con el que se opera. La pestaña **Red en vivo**
-muestra en tiempo real los bloques, su enlace, el flujo de cada operación por las capas del prototipo y
-la actividad de la red.
+Luego se abre `http://127.0.0.1:5173` y se elige el perfil con el que se opera.
 
 Para ver en otra pantalla cómo fluye cada operación por la red, se levanta además el monitor, que se
 abre en `http://127.0.0.1:5174`. El detalle está en [docs/monitor.md](docs/monitor.md).

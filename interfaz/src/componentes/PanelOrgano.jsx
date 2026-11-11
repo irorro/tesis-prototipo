@@ -1,9 +1,8 @@
 // RF10 y RF11: el órgano de control consulta la historia de cualquier obra y verifica documentos.
 import { useEffect, useState } from "react";
 import { obtenerObra } from "../api.js";
-import { aFecha, calcularHash, contrato, despliegue } from "../cadena.js";
-import { describirEvento } from "../eventos.js";
-import { PERFILES, TIPO_MODIFICACION } from "../textos.js";
+import { aFecha, aSoles, calcularHash, contrato, despliegue } from "../cadena.js";
+import { INCONSISTENCIA, PERFILES, TIPO_AUTORIZACION, TIPO_MODIFICACION } from "../textos.js";
 import { Campo, CampoArchivo, Glosario, Insignia, Mensaje, useAccion } from "./ui.jsx";
 
 export function PanelOrgano({ obras }) {
@@ -118,6 +117,39 @@ function VerificarDocumento({ obra }) {
   );
 }
 
+function describirEvento(evento) {
+  const a = evento.args;
+  const n = a.idModificacion !== undefined ? `N.° ${a.idModificacion}` : "";
+  switch (evento.eventName) {
+    case "ObraRegistrada":
+      return { texto: `Se registró la obra ${a.codigo} con sus responsables` };
+    case "NotarizacionVinculada":
+      return { texto: "Se habilitó el registro del contrato de la obra" };
+    case "VerificacionVinculada":
+      return { texto: "Se habilitó el registro de las modificaciones de la obra" };
+    case "ContratoRegistrado":
+      return { texto: `Se registró el contrato por ${aSoles(a.montoOriginal)} y ${a.plazoOriginal} días` };
+    case "ContratoAnulado":
+      return { texto: "Se anuló un registro de contrato que aún no tenía firmas" };
+    case "ContratoFirmado":
+      return { texto: `Firmó el contrato el ${PERFILES[["", "Representante", "Residente", "Supervisor"][Number(a.rol)]].nombre.toLowerCase()}` };
+    case "ContratoVigente":
+      return { texto: "El contrato quedó vigente con las tres firmas" };
+    case "ModificacionPresentada":
+      return { texto: `Se presentó la modificación ${n}: ${TIPO_MODIFICACION[Number(a.tipo)].nombre.toLowerCase()}` };
+    case "AutorizacionRegistrada":
+      return {
+        texto: `Se registró la autorización de ${TIPO_AUTORIZACION[Number(a.tipo)].nombre.toLowerCase()} para la modificación ${n}`,
+      };
+    case "ModificacionValida":
+      return { texto: `La modificación ${n} fue aprobada` };
+    case "InconsistenciaRegistrada":
+      return { texto: `La modificación ${n} quedó observada: ${INCONSISTENCIA[Number(a.motivo)].titulo.toLowerCase()}`, alerta: true };
+    default:
+      return { texto: evento.eventName };
+  }
+}
+
 function Historial({ obra }) {
   const [eventos, setEventos] = useState(null);
 
@@ -167,7 +199,7 @@ function Historial({ obra }) {
       ) : (
         <ol className="historial">
           {eventos.map((evento) => {
-            const { texto, alerta } = describirEvento(evento.eventName, evento.args);
+            const { texto, alerta } = describirEvento(evento);
             return (
               <li key={`${evento.transactionHash}-${evento.index}`} className={alerta ? "historial-alerta" : ""}>
                 <span className="historial-fecha">{aFecha(evento.args.fecha)}</span>
