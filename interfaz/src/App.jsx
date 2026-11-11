@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { listarActores, listarObras, obtenerObra } from "./api.js";
 import { ROL, contrato, despliegue, proveedor } from "./cadena.js";
+import { MonitorRed } from "./componentes/MonitorRed.jsx";
 import { PanelAdministrador } from "./componentes/PanelAdministrador.jsx";
 import { PanelObra } from "./componentes/PanelObra.jsx";
 import { PanelOrgano } from "./componentes/PanelOrgano.jsx";
@@ -31,6 +32,7 @@ export default function App() {
   const [obras, setObras] = useState([]);
   const [cuenta, setCuenta] = useState(leerCuentaGuardada);
   const [vista, setVista] = useState(null);
+  const [pagina, setPagina] = useState("trabajo");
   const [error, setError] = useState("");
 
   const cargar = useCallback(async () => {
@@ -118,6 +120,14 @@ export default function App() {
             </div>
           )}
         </div>
+        <nav className="navegacion" aria-label="Secciones">
+          <button aria-current={pagina === "trabajo" ? "page" : undefined} onClick={() => setPagina("trabajo")}>
+            Mi trabajo
+          </button>
+          <button aria-current={pagina === "red" ? "page" : undefined} onClick={() => setPagina("red")}>
+            Red en vivo
+          </button>
+        </nav>
       </header>
       <main className="contenido">
         <p className="aviso-prototipo">
@@ -129,33 +139,38 @@ export default function App() {
             {error}
           </div>
         )}
-        {!cuenta && cuentas.length > 0 && (
-          <SelectorPerfil cuentas={cuentas} actores={actores} obras={obras} alElegir={setCuenta} />
+        {pagina === "red" && <MonitorRed actores={actores} />}
+        {pagina === "trabajo" && (
+          <>
+            {!cuenta && cuentas.length > 0 && (
+              <SelectorPerfil cuentas={cuentas} actores={actores} obras={obras} alElegir={setCuenta} />
+            )}
+            {cuenta && !vista && <p role="status">Cargando su perfil…</p>}
+            {vista?.tipo === "administrador" && (
+              <PanelAdministrador cuenta={cuenta} cuentas={cuentas} obras={obras} actores={actores} alCambiar={cargar} />
+            )}
+            {vista?.tipo === "organo" && <PanelOrgano obras={obras} />}
+            {vista?.tipo === "actor" &&
+              (vista.obras.length === 0 ? (
+                <section className="tarjeta">
+                  <h2>Este perfil no tiene obras asignadas</h2>
+                  <p>
+                    El sistema no le permite registrar ni firmar nada, porque no tiene un papel en ninguna obra. Así se
+                    comprueba que solo actúan las personas autorizadas.
+                  </p>
+                  <div className="acciones">
+                    <button className="boton" onClick={cambiarPerfil}>
+                      Elegir otro perfil
+                    </button>
+                  </div>
+                </section>
+              ) : (
+                vista.obras.map(({ obra, rol }) => (
+                  <PanelObra key={`${obra.codigo}-${cuenta}`} obra={obra} cuenta={cuenta} rol={rol} />
+                ))
+              ))}
+          </>
         )}
-        {cuenta && !vista && <p role="status">Cargando su perfil…</p>}
-        {vista?.tipo === "administrador" && (
-          <PanelAdministrador cuenta={cuenta} cuentas={cuentas} obras={obras} actores={actores} alCambiar={cargar} />
-        )}
-        {vista?.tipo === "organo" && <PanelOrgano obras={obras} />}
-        {vista?.tipo === "actor" &&
-          (vista.obras.length === 0 ? (
-            <section className="tarjeta">
-              <h2>Este perfil no tiene obras asignadas</h2>
-              <p>
-                El sistema no le permite registrar ni firmar nada, porque no tiene un papel en ninguna obra. Así se
-                comprueba que solo actúan las personas autorizadas.
-              </p>
-              <div className="acciones">
-                <button className="boton" onClick={cambiarPerfil}>
-                  Elegir otro perfil
-                </button>
-              </div>
-            </section>
-          ) : (
-            vista.obras.map(({ obra, rol }) => (
-              <PanelObra key={`${obra.codigo}-${cuenta}`} obra={obra} cuenta={cuenta} rol={rol} />
-            ))
-          ))}
       </main>
     </>
   );

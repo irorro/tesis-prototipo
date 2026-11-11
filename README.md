@@ -68,7 +68,9 @@ Para ver un ciclo ya en curso, antes de abrir la interfaz se puede cargar el esc
 npm run demostracion
 ```
 
-Luego se abre `http://127.0.0.1:5173` y se elige la cuenta con la que se opera.
+Luego se abre `http://127.0.0.1:5173` y se elige el perfil con el que se opera. La pestaña **Red en vivo**
+muestra en tiempo real los bloques, su enlace, el flujo de cada operación por las capas del prototipo y
+la actividad de la red.
 
 - **Red local:** `127.0.0.1:8545` (chainId 31337) con 20 cuentas de prueba, sin redes públicas ni criptomoneda real.
 - **Despliegue:** despliega los contratos en orden, registra las obras de `datos/obras-ejemplo.json` y deja
