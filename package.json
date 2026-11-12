@@ -29,6 +29,7 @@
     "interfaz": "npm --prefix interfaz run dev",
     "demostracion": "hardhat run scripts/demostracion.ts --network localhost",
     "evaluar": "hardhat run scripts/evaluar.ts",
-    "monitor": "npm --prefix monitor run dev"
+    "monitor": "npm --prefix monitor run dev",
+    "capturas": "node --disable-warning=ExperimentalWarning scripts/capturas-tesis.mjs"
   }
 }

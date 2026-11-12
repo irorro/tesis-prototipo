@@ -109,3 +109,4 @@ npm run monitor
 | `docs/evaluacion.md` | Diseño de la evaluación y sus escenarios |
 | `docs/monitor.md` | Qué muestra el monitor de la red y de dónde salen sus datos |
 | `docs/interfaz-referentes.md` | Interfaces de referencia revisadas y mejoras aplicadas a la interfaz |
+| `docs/tesis/` | Capturas y figuras para el documento de la tesis, con títulos y notas en formato APA |

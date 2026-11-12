@@ -1,0 +1,14 @@
+{
+  "pruebas": {
+    "Ciclo contractual de extremo a extremo": 8,
+    "ControlAcceso": 20,
+    "Escenarios de evaluación": 16,
+    "NotarizacionObra": 28,
+    "Repositorio documental": 7,
+    "VerificacionObra": 36
+  },
+  "totalPruebas": 115,
+  "escenarios": 16,
+  "cumplen": 16,
+  "datosFicticios": true
+}
