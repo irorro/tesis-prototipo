@@ -36,3 +36,6 @@ Thumbs.db
 /monitor/node_modules
 /monitor/dist
 /monitor/src/generado
+
+# Registros de los servicios levantados con los archivos de doble clic
+/registros

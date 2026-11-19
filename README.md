@@ -41,6 +41,20 @@ npm run evaluar
 Ejecuta los 16 escenarios de evaluación, cada uno desde el estado inicial, y guarda el informe en
 `evidencias/evaluacion/`. El detalle está en [docs/evaluacion.md](docs/evaluacion.md).
 
+## Abrir el prototipo con doble clic (Windows)
+
+En la raíz del repositorio hay archivos que se abren con doble clic, sin escribir comandos:
+
+| Archivo | Qué hace |
+|---|---|
+| `Abrir prototipo.cmd` | Enciende la red local, despliega los contratos, inicia el repositorio y la interfaz, y abre el navegador. Pregunta si se carga el escenario de demostración. Si la red ya estaba encendida, conserva sus datos |
+| `Abrir monitor.cmd` | Abre el monitor con el flujo de transacciones. Si el prototipo estaba apagado, lo enciende antes |
+| `Detener prototipo.cmd` | Apaga todo lo que se encendió. Solo cierra procesos de esta carpeta, aunque otro proyecto use los mismos puertos |
+| `Crear accesos directos.cmd` | Se ejecuta una vez: crea en el escritorio tres accesos directos con ícono a los archivos anteriores |
+
+La primera vez instalan las dependencias si faltan. Cada servicio corre en segundo plano y escribe su
+salida en `registros/`; si algo falla, la ventana indica qué registro revisar.
+
 ## Demostración con la interfaz
 
 Cada comando va en su propia terminal, en este orden:
@@ -98,7 +112,7 @@ npm run monitor
 |---|---|
 | `contracts/` | Contratos en Solidity |
 | `test/` | Pruebas con Mocha y ethers, incluidas las de extremo a extremo |
-| `scripts/` | Scripts de despliegue, del escenario de demostración y de la evaluación |
+| `scripts/` | Scripts de despliegue, del escenario de demostración, de la evaluación y el lanzador de doble clic (`scripts/lanzador/`) |
 | `evaluacion/` | Escenarios de evaluación y la preparación de su estado inicial |
 | `repositorio/` | Repositorio documental: SQLite, carpeta de archivos y su API |
 | `interfaz/` | Interfaz web por rol (React y Vite) |
