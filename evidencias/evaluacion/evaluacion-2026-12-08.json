@@ -1,0 +1,302 @@
+{
+  "fecha": "2026-12-08T06:19:40.223Z",
+  "datosFicticios": false,
+  "mediciones": [
+    {
+      "obtenido": "Pendiente con 0, 1 y 2 firmas; vigente con 3 firmas",
+      "cumple": true,
+      "evidencia": [
+        "hash del contrato 0xcc4a5b039ba4f0a5e96bd7d6e167dbecc16b86046b8d79201c3f5728ae67a2c1",
+        "evento ContratoVigente en el bloque 11"
+      ],
+      "escenario": {
+        "codigo": "E01",
+        "titulo": "Notarización del contrato con las tres firmas",
+        "vulnerabilidad": "V1, V2",
+        "atiende": "SLA-01, RF02, RF03",
+        "esperado": "El contrato queda vigente solo con las firmas del residente, el supervisor y el representante"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 4,
+      "gas": "378210",
+      "milisegundos": 33.89060000000018
+    },
+    {
+      "obtenido": "3 de 3 intentos rechazados; firmas registradas: 0",
+      "cumple": true,
+      "evidencia": [
+        "error NoEsFirmante",
+        "error NoEsFirmante",
+        "error NoEsFirmante"
+      ],
+      "escenario": {
+        "codigo": "E02",
+        "titulo": "Firma desde cuentas no autorizadas",
+        "vulnerabilidad": "V2",
+        "atiende": "RF03, RNF02",
+        "esperado": "La red rechaza la firma del administrador, del órgano de control y de una cuenta ajena"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 1,
+      "gas": "168049",
+      "milisegundos": 32.62599999999975
+    },
+    {
+      "obtenido": "Rechazada (ContratoNoVigente) con 2 de 3 firmas",
+      "cumple": true,
+      "evidencia": [
+        "error ContratoNoVigente",
+        "modificaciones registradas: 0"
+      ],
+      "escenario": {
+        "codigo": "E03",
+        "titulo": "Modificación sobre un contrato pendiente",
+        "vulnerabilidad": "V1",
+        "atiende": "SLA-01",
+        "esperado": "Un contrato sin las tres firmas no admite modificaciones"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 3,
+      "gas": "291693",
+      "milisegundos": 20.958200000000033
+    },
+    {
+      "obtenido": "Registrar de nuevo: ContratoYaRegistrado; anular: ContratoConFirmas; volver a firmar: FirmaYaRegistrada; contrato intacto",
+      "cumple": true,
+      "evidencia": [
+        "hash notarizado 0x82a829d407118d99e45e7f547f36e5436aa4c586a58c62d64ebffc88be43c718",
+        "monto 1484533269, plazo 440"
+      ],
+      "escenario": {
+        "codigo": "E04",
+        "titulo": "Intento de modificar un contrato notarizado",
+        "vulnerabilidad": "V1",
+        "atiende": "RNF03",
+        "esperado": "Un nuevo registro, la anulación o una nueva firma se rechazan y el registro original queda intacto"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 4,
+      "gas": "378210",
+      "milisegundos": 29.140800000000127
+    },
+    {
+      "obtenido": "Original: coincide; alterado: no coincide",
+      "cumple": true,
+      "evidencia": [
+        "hash notarizado 0x82a829d407118d99e45e7f547f36e5436aa4c586a58c62d64ebffc88be43c718",
+        "hash del archivo alterado 0x240b1ba8787670cbc736e870304bf16fab2f47136272ef3722ee67465240ec27"
+      ],
+      "escenario": {
+        "codigo": "E05",
+        "titulo": "Detección de un documento alterado después de su notarización",
+        "vulnerabilidad": "V1",
+        "atiende": "RF10, RNF01",
+        "esperado": "El documento original coincide y el alterado en un solo byte deja de coincidir"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 4,
+      "gas": "378210",
+      "milisegundos": 47.99389999999994
+    },
+    {
+      "obtenido": "Válida (acumulado 14.99 %)",
+      "cumple": true,
+      "evidencia": [
+        "monto 222679990 céntimos"
+      ],
+      "escenario": {
+        "codigo": "E06",
+        "titulo": "Adicional dentro del 15 % con la autorización de la gestión administrativa",
+        "vulnerabilidad": "V3",
+        "atiende": "SLA-03, RF04, RF05",
+        "esperado": "Se registra como válido, incluso en el 15 % exacto"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 7,
+      "gas": "799348",
+      "milisegundos": 47.572799999999916
+    },
+    {
+      "obtenido": "Inconsistente: falta la autorización del titular (acumulado 19.99 %)",
+      "cumple": true,
+      "evidencia": [
+        "acumulado 19.99 %"
+      ],
+      "escenario": {
+        "codigo": "E07",
+        "titulo": "Adicional acumulado entre el 15 % y el 30 % sin la autorización del titular",
+        "vulnerabilidad": "V3",
+        "atiende": "SLA-04, RF05, RF08",
+        "esperado": "Queda como inconsistencia por falta de la autorización del tramo"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 10,
+      "gas": "1183868",
+      "milisegundos": 60.98230000000058
+    },
+    {
+      "obtenido": "Válida (acumulado 49.99 %)",
+      "cumple": true,
+      "evidencia": [
+        "monto 742266634 céntimos"
+      ],
+      "escenario": {
+        "codigo": "E08",
+        "titulo": "Adicional entre el 30 % y el 50 % con el titular y la Contraloría",
+        "vulnerabilidad": "V3",
+        "atiende": "SLA-05, RF04",
+        "esperado": "Se registra como válido, incluso en el 50 % exacto"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 8,
+      "gas": "861508",
+      "milisegundos": 48.202000000000226
+    },
+    {
+      "obtenido": "Inconsistente: excede el tope legal (acumulado 50 %)",
+      "cumple": true,
+      "evidencia": [
+        "monto vigente sin cambio: 1484533269 céntimos"
+      ],
+      "escenario": {
+        "codigo": "E09",
+        "titulo": "Adicional que supera el tope legal del 50 %",
+        "vulnerabilidad": "V3",
+        "atiende": "SLA-06, RF08",
+        "esperado": "Queda como inconsistencia aunque tenga todas las autorizaciones"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 9,
+      "gas": "896863",
+      "milisegundos": 52.75969999999961
+    },
+    {
+      "obtenido": "Presentada; 3 de 3 validaciones ajenas rechazadas; monto vigente sin cambio",
+      "cumple": true,
+      "evidencia": [
+        "error NoEsSupervisor",
+        "error NoEsSupervisor",
+        "error NoEsSupervisor"
+      ],
+      "escenario": {
+        "codigo": "E10",
+        "titulo": "Modificación sin la firma del supervisor",
+        "vulnerabilidad": "V2",
+        "atiende": "SLA-02, RF07",
+        "esperado": "No se evalúa ni cuenta, y nadie más que el supervisor puede validarla"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 6,
+      "gas": "621734",
+      "milisegundos": 38.5599000000002
+    },
+    {
+      "obtenido": "Válida; plazo vigente 470 días",
+      "cumple": true,
+      "evidencia": [
+        "plazo declarado 470 días"
+      ],
+      "escenario": {
+        "codigo": "E11",
+        "titulo": "Ampliación de plazo sustentada",
+        "vulnerabilidad": "V4",
+        "atiende": "SLA-07, RF06",
+        "esperado": "Se registra y el plazo vigente suma los días aprobados"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 6,
+      "gas": "737021",
+      "milisegundos": 32.981299999999464
+    },
+    {
+      "obtenido": "Inconsistente: plazo no sustentado; plazo vigente 470 días",
+      "cumple": true,
+      "evidencia": [
+        "plazo declarado 500 días frente a 480 sustentados"
+      ],
+      "escenario": {
+        "codigo": "E12",
+        "titulo": "Ampliación con un plazo total no sustentado",
+        "vulnerabilidad": "V4",
+        "atiende": "SLA-07, RF08",
+        "esperado": "Queda como inconsistencia y no cambia el plazo vigente"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 8,
+      "gas": "1059110",
+      "milisegundos": 45.39570000000003
+    },
+    {
+      "obtenido": "Válida; obra liquidada: sí",
+      "cumple": true,
+      "evidencia": [
+        "monto liquidado 1588450597 = original + adicional válido − deductivo (el adicional inconsistente no cuenta)"
+      ],
+      "escenario": {
+        "codigo": "E13",
+        "titulo": "Liquidación coherente con el contrato y las modificaciones válidas",
+        "vulnerabilidad": "V5",
+        "atiende": "SLA-08, RF09",
+        "esperado": "Se registra y la obra queda liquidada"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 13,
+      "gas": "1798571",
+      "milisegundos": 89.48070000000007
+    },
+    {
+      "obtenido": "Inconsistente: el monto no coincide con el monto vigente; obra liquidada: no",
+      "cumple": true,
+      "evidencia": [
+        "monto presentado 1662677261 frente a 1632986595 vigente"
+      ],
+      "escenario": {
+        "codigo": "E14",
+        "titulo": "Liquidación con un monto distinto al vigente",
+        "vulnerabilidad": "V5",
+        "atiende": "SLA-08, RF08",
+        "esperado": "Queda como inconsistencia para el órgano de control y la obra no se cierra"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 9,
+      "gas": "1121786",
+      "milisegundos": 56.761100000000624
+    },
+    {
+      "obtenido": "Reevaluación: ModificacionYaEvaluada; historial de 9 eventos con la inconsistencia; estado Inconsistente: excede el tope legal (acumulado 59.99 %)",
+      "cumple": true,
+      "evidencia": [
+        "evento InconsistenciaRegistrada en el bloque 15, fecha 2026-12-08T06:19:53.000Z"
+      ],
+      "escenario": {
+        "codigo": "E15",
+        "titulo": "Permanencia de una inconsistencia y consulta del órgano de control",
+        "vulnerabilidad": "V3 a V5",
+        "atiende": "RF08, RF11, RNF03, RNF05",
+        "esperado": "La inconsistencia no puede reevaluarse y el historial la muestra con su autor y fecha"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 8,
+      "gas": "836869",
+      "milisegundos": 51.72260000000006
+    },
+    {
+      "obtenido": "0 nombres en la cadena; 3 en el repositorio",
+      "cumple": true,
+      "evidencia": [
+        "12 eventos revisados"
+      ],
+      "escenario": {
+        "codigo": "E16",
+        "titulo": "Datos personales fuera de la cadena",
+        "vulnerabilidad": "—",
+        "atiende": "RNF04, RF12",
+        "esperado": "Los nombres de los actores solo están en el repositorio documental"
+      },
+      "bloqueInicial": 0,
+      "transacciones": 7,
+      "gas": "799396",
+      "milisegundos": 48.0640999999996
+    }
+  ]
+}

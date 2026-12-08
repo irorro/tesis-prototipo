@@ -4,15 +4,15 @@ Running Solidity tests
 
 
 Running Mocha tests
-(node:6448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:18292) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 
   Ciclo contractual de extremo a extremo
-    ✔ 1. Despliega las capas en orden y registra la obra en la cadena y en el repositorio (124ms)
-    ✔ 2. Notariza el contrato: el residente lo registra y los tres lo firman tras revisarlo (74ms)
-    ✔ 3. Evalúa adicionales con sus autorizaciones y registra la inconsistencia de tramo (74ms)
-    ✔ 4. Registra un deductivo y ampliaciones con y sin sustento (64ms)
+    ✔ 1. Despliega las capas en orden y registra la obra en la cadena y en el repositorio (96ms)
+    ✔ 2. Notariza el contrato: el residente lo registra y los tres lo firman tras revisarlo (69ms)
+    ✔ 3. Evalúa adicionales con sus autorizaciones y registra la inconsistencia de tramo (71ms)
+    ✔ 4. Registra un deductivo y ampliaciones con y sin sustento (60ms)
     ✔ 5. Registra la liquidación coherente con lo pactado y cierra la obra
     ✔ 6. El órgano de control reconstruye el historial y verifica cada documento del repositorio (59ms)
     ✔ 7. Detecta un documento alterado después de su notarización
@@ -20,7 +20,7 @@ Running Mocha tests
 
   ControlAcceso
     Despliegue
-      ✔ La cuenta que despliega queda como administradora (1136ms)
+      ✔ La cuenta que despliega queda como administradora (77ms)
     RF01: registro de obras
       ✔ Registra la obra con sus actores y emite el evento con autor y fecha
       ✔ Asigna identificadores consecutivos y permite una misma cuenta en varias obras
@@ -47,22 +47,22 @@ Running Mocha tests
       ✔ Un intento fallido de registrar de nuevo no altera la obra
 
   Escenarios de evaluación
-    ✔ E01: Notarización del contrato con las tres firmas (113ms)
-    ✔ E02: Firma desde cuentas no autorizadas (86ms)
+    ✔ E01: Notarización del contrato con las tres firmas (103ms)
+    ✔ E02: Firma desde cuentas no autorizadas (90ms)
     ✔ E03: Modificación sobre un contrato pendiente (92ms)
-    ✔ E04: Intento de modificar un contrato notarizado (102ms)
-    ✔ E05: Detección de un documento alterado después de su notarización (99ms)
-    ✔ E06: Adicional dentro del 15 % con la autorización de la gestión administrativa (140ms)
-    ✔ E07: Adicional acumulado entre el 15 % y el 30 % sin la autorización del titular (131ms)
-    ✔ E08: Adicional entre el 30 % y el 50 % con el titular y la Contraloría (121ms)
-    ✔ E09: Adicional que supera el tope legal del 50 % (123ms)
-    ✔ E10: Modificación sin la firma del supervisor (108ms)
-    ✔ E11: Ampliación de plazo sustentada (104ms)
-    ✔ E12: Ampliación con un plazo total no sustentado (119ms)
-    ✔ E13: Liquidación coherente con el contrato y las modificaciones válidas (165ms)
-    ✔ E14: Liquidación con un monto distinto al vigente (131ms)
-    ✔ E15: Permanencia de una inconsistencia y consulta del órgano de control (125ms)
-    ✔ E16: Datos personales fuera de la cadena (119ms)
+    ✔ E04: Intento de modificar un contrato notarizado (98ms)
+    ✔ E05: Detección de un documento alterado después de su notarización (93ms)
+    ✔ E06: Adicional dentro del 15 % con la autorización de la gestión administrativa (117ms)
+    ✔ E07: Adicional acumulado entre el 15 % y el 30 % sin la autorización del titular (137ms)
+    ✔ E08: Adicional entre el 30 % y el 50 % con el titular y la Contraloría (119ms)
+    ✔ E09: Adicional que supera el tope legal del 50 % (127ms)
+    ✔ E10: Modificación sin la firma del supervisor (115ms)
+    ✔ E11: Ampliación de plazo sustentada (103ms)
+    ✔ E12: Ampliación con un plazo total no sustentado (117ms)
+    ✔ E13: Liquidación coherente con el contrato y las modificaciones válidas (157ms)
+    ✔ E14: Liquidación con un monto distinto al vigente (130ms)
+    ✔ E15: Permanencia de una inconsistencia y consulta del órgano de control (122ms)
+    ✔ E16: Datos personales fuera de la cadena (121ms)
 
   NotarizacionObra
     Despliegue
@@ -97,7 +97,7 @@ Running Mocha tests
       ✔ Solo el residente anula, y solo si hay un registro
     RNF03: inmutabilidad
       ✔ La interfaz no expone funciones para editar o borrar registros
-      ✔ Un contrato registrado no se puede registrar de nuevo, ni pendiente ni vigente (60ms)
+      ✔ Un contrato registrado no se puede registrar de nuevo, ni pendiente ni vigente (58ms)
       ✔ Un contrato vigente no admite más firmas
     Separación entre obras
       ✔ El contrato de una obra no afecta al de otra
@@ -116,13 +116,13 @@ Running Mocha tests
 
   VerificacionObra
     Despliegue y vínculo
-      ✔ Queda unida a la notarización y a la obra (47ms)
+      ✔ Queda unida a la notarización y a la obra (46ms)
       ✔ Solo el administrador la despliega, y con una notarización de su capa de supervisión
       ✔ El administrador la vincula a la obra una sola vez y se emite el evento
-      ✔ Exige la notarización vinculada y rechaza una verificación de otra notarización (46ms)
+      ✔ Exige la notarización vinculada y rechaza una verificación de otra notarización (43ms)
       ✔ Solo el administrador puede vincularla
     SLA-01: contrato vigente
-      ✔ No admite modificaciones mientras el contrato esté pendiente (38ms)
+      ✔ No admite modificaciones mientras el contrato esté pendiente (42ms)
     RF07 y SLA-02: firmas de residente y supervisor
       ✔ Solo el residente presenta modificaciones
       ✔ Solo el supervisor valida, y sin su firma la modificación no se evalúa
@@ -146,16 +146,16 @@ Running Mocha tests
       ✔ Excede el tope legal aunque tenga todas las autorizaciones
     RF05: tramos acumulativos
       ✔ El tramo se calcula con el acumulado de los adicionales válidos
-      ✔ Un adicional inconsistente no cuenta en el acumulado (45ms)
+      ✔ Un adicional inconsistente no cuenta en el acumulado
     Deductivos vinculados
-      ✔ Restan del acumulado de adicionales y del monto vigente (38ms)
+      ✔ Restan del acumulado de adicionales y del monto vigente
       ✔ No pueden superar el monto del adicional al que se vinculan
       ✔ Solo se vinculan a un adicional válido
     RF06 y SLA-07: ampliaciones de plazo
       ✔ Se registra si el plazo total es el original más las ampliaciones aprobadas
       ✔ Un plazo total no sustentado queda como inconsistencia y no suma días
     RF09 y SLA-08: liquidación
-      ✔ Se registra si su monto es el original más adicionales válidos menos deductivos (45ms)
+      ✔ Se registra si su monto es el original más adicionales válidos menos deductivos (43ms)
       ✔ Un monto distinto queda como inconsistencia y admite otra liquidación
       ✔ No se presenta con modificaciones pendientes ni admite otras mientras está en curso
       ✔ Una obra liquidada no admite más modificaciones
@@ -168,7 +168,7 @@ Running Mocha tests
       ✔ Una modificación evaluada conserva su estado y sus datos
 
 
-  115 passing (5s)
+  115 passing (4s)
 
 
 115 passing (115 mocha)

@@ -4,9 +4,12 @@ Figuras y capturas del prototipo para el documento de la tesis, con un título y
 en formato APA. Las imágenes no llevan el título dentro: el número, el título y la nota se escriben en
 el documento. La numeración es provisional; ajústenla a la secuencia de figuras de la tesis.
 
-> **Avance preliminar.** Las figuras de resultados y las capturas usan los datos ficticios de
-> `datos/obras-ejemplo.json`. Antes de la versión final hay que repetir la evaluación con contratos del
-> GORE Cusco publicados en el SEACE y regenerar todo con los comandos del final.
+> **Datos.** Las capturas y las figuras de resultados usan las cifras publicadas por el GORE Cusco en su
+> Portal de Transparencia (Convenio de Inversión N.° 001-2022-GR CUSCO y sus resoluciones ejecutivas
+> regionales), en `datos/obras-gore-cusco.json`. Las partes que el caso real no cubre (inconsistencias,
+> ampliación, adicional pendiente) se muestran sobre una obra marcada como simulación. Ver
+> `caso-real-gore-cusco.md` para el detalle y sus límites. Los contratos del SEACE y la entrevista en el
+> GORE Cusco siguen pendientes.
 
 ## Capturas de la interfaz (capítulo III, desarrollo del prototipo)
 
@@ -31,8 +34,44 @@ Las capturas están en `capturas/`, a doble resolución (ancho de 2200 a 3200 p�
 | `15-cuenta-sin-permisos.png` | Acceso con una cuenta sin rol | El sistema no permite operar a quien no tiene un papel en la obra | RF01, RNF02 | Control de acceso |
 | `16-monitor-de-la-red.png` | Monitor de la red local | Flujo de transacciones por actor, contrato y resultado; cadena de bloques enlazada | RNF05, RNF03 | Demostración o anexos |
 
-**Nota sugerida para todas las capturas:** *Nota.* Captura del prototipo en la red local de prueba
-(chainId 31337) con datos ficticios de una obra de ejemplo. Elaboración propia.
+| `17-simulacion-modificaciones-observadas.png` | Modificaciones observadas en la obra de simulación | Adicionales que superan el tramo sin autorización y una ampliación, evaluados por las reglas SLA | RF05, RF06, RF08, SLA-03 a SLA-07 | Verificación de modificaciones |
+| `18-alertas-obra-real.png` | Indicadores de alerta de la obra real | Obra del convenio con sus adicionales y deductivos autorizados; sin alertas | RF08, RF11 | Caso real (capítulo IV) |
+| `19-simulacion-historia-inconsistencias.png` | Historia de la obra de simulación filtrada por inconsistencias | Inconsistencias registradas con su regla SLA | RF08, RNF03 | Consulta del órgano de control |
+
+**Nota sugerida para las capturas 01 a 16 y 18:** *Nota.* Captura del prototipo en la red local de prueba
+(chainId 31337) con las cifras publicadas por el GORE Cusco para el Convenio de Inversión N.° 001-2022-GR
+CUSCO. Las cuentas son de prueba. Elaboración propia.
+
+**Nota sugerida para las capturas 17 y 19:** *Nota.* Captura del prototipo sobre una obra de simulación
+(no es un registro real) con las cifras del mismo convenio. Elaboración propia.
+
+## Evidencia del entorno de desarrollo y del caso real
+
+Las capturas de VS Code, del Explorador de archivos y del Portal de Transparencia están en
+`capturas-entorno/`. Sirven de evidencia del apartado 3.3 (metodología) y del caso real.
+
+| Archivo | Título propuesto | Qué muestra |
+|---|---|---|
+| `E01-contrato-verificacionobra-sol.jpg` | Contrato inteligente VerificacionObra en VS Code | Código Solidity de las reglas SLA |
+| `E02-contrato-controlacceso-sol.jpg` | Contrato inteligente ControlAcceso en VS Code | Registro de obras y roles por obra |
+| `E03-configuracion-hardhat.jpg` | Configuración de Hardhat 3 | Compilador 0.8.34 fijado y red `localhost` (127.0.0.1:8545) |
+| `E04-repositorio-esquema-sqlite.jpg` | Esquema del repositorio documental | Tablas obras, actores y documentos |
+| `E05-sqlite-tabla-actores.jpg` | Tabla `actores` del repositorio SQLite | Cuentas de prueba por rol y obra |
+| `E06-sqlite-tabla-documentos.jpg` | Tabla `documentos` del repositorio SQLite | Documentos del caso real identificados por su SHA-256 |
+| `E07-sqlite-tabla-obras.jpg` | Tabla `obras` del repositorio SQLite | Obra real y obra de simulación |
+| `E08-script-caso-real.jpg` | Script que registra el caso real | Contrato, adicionales, deductivos y autorizaciones |
+| `E09-pruebas-inicio.jpg` | Salida de las pruebas automatizadas (inicio) | Conjuntos de prueba |
+| `E10-pruebas-115-aprobadas.jpg` | Salida de las pruebas automatizadas (final) | 115 pruebas aprobadas |
+| `E11-informe-evaluacion-16-escenarios.jpg` | Informe de evaluación del 8 de diciembre de 2026 | 16 escenarios sobre las cifras de la obra real |
+| `E12-datos-obra-real-gore-cusco.jpg` | Datos de la obra real en `obras-gore-cusco.json` | Monto, plazo y actores del convenio |
+| `E13-integracion-continua.jpg` | Flujo de integración continua | Compilación y pruebas en cada push |
+| `E14-carpeta-resoluciones-ejecutivas.jpg` | Carpeta de resoluciones ejecutivas regionales descargadas | 176 PDF del Portal de Transparencia |
+| `E15-carpeta-contratos-coi.jpg` | Carpeta de contratos de Obras por Impuesto descargados | 53 PDF del Portal de Transparencia |
+| `E16-portal-transparencia-documento-normativo-25.png` | Portal de Transparencia: Contratos Obras por Impuesto | Fuente de los contratos |
+| `E17-portal-transparencia-documento-normativo-2.png` | Portal de Transparencia: Resoluciones Ejecutivas Regionales | Fuente de las resoluciones |
+
+**Nota sugerida:** *Nota.* Captura tomada el 8 de diciembre de 2026. Elaboración propia. En las capturas
+del portal, la fuente es el Portal de Transparencia del Gobierno Regional de Cusco.
 
 ## Figuras de resultados (capítulo IV)
 
@@ -62,7 +101,8 @@ Las figuras están en `figuras/`, a 300 ppp.
 ### Escenarios de evaluación
 
 El detalle de cada escenario (resultado esperado, obtenido y evidencia) está en
-`evidencias/evaluacion/evaluacion-2026-11-07.md`. Resumen:
+`evidencias/evaluacion/evaluacion-2026-12-08.md` (cifras de la obra real; la corrida anterior, con datos
+de ejemplo, es `evaluacion-2026-11-07.md`). Resumen:
 
 | Resultado | Cantidad |
 |---|---|
