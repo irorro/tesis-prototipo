@@ -1,7 +1,7 @@
 // Despliega el prototipo en el nodo local con un orden fijo y deja todo listo para la interfaz:
 //   npx hardhat node                                       (en otra terminal)
 //   npx hardhat run scripts/desplegar.ts --network localhost
-// Registra las obras de datos/obras-ejemplo.json en la cadena y en el repositorio documental, y
+// Registra las obras de datos/obras-ejemplo.json (o del archivo indicado en DATOS_OBRAS) en la cadena y en el repositorio documental, y
 // escribe las direcciones y las ABI en interfaz/src/generado/ y monitor/src/generado/.
 import hre, { network } from "hardhat";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -25,6 +25,8 @@ interface DatosEjemplo {
     montoContratado: number;
     plazoDias: number;
     fechaSuscripcion: string;
+    /** Falso en las obras tomadas de documentos publicados por el GORE Cusco. */
+    ficticio?: boolean;
     actores: Record<"representante" | "residente" | "supervisor", DatosActor>;
   }[];
 }
@@ -38,9 +40,11 @@ const ROLES = {
 const raiz = (ruta: string) =>
   fileURLToPath(new URL(`../${ruta}`, import.meta.url));
 
-const datos: DatosEjemplo = JSON.parse(
-  readFileSync(raiz("datos/obras-ejemplo.json"), "utf8"),
-);
+// Por defecto usa las obras de ejemplo; DATOS_OBRAS permite elegir otro archivo, por ejemplo
+// DATOS_OBRAS=datos/obras-gore-cusco.json para el caso con documentos del portal de transparencia.
+const archivoDatos = process.env.DATOS_OBRAS ?? "datos/obras-ejemplo.json";
+const datos: DatosEjemplo = JSON.parse(readFileSync(raiz(archivoDatos), "utf8"));
+console.log(`Datos de las obras: ${archivoDatos}`);
 const { ethers } = await network.create();
 const cuentas = (await ethers.getSigners()).map((cuenta) => cuenta.address);
 const { chainId } = await ethers.provider.getNetwork();
@@ -75,7 +79,7 @@ for (const obra of datos.obras) {
   repositorio.registrarObra(
     {
       ...publicos,
-      ficticio: true,
+      ficticio: obra.ficticio ?? true,
       idObra: Number(desplegada.idObra),
       controlAcceso: direccionControlAcceso,
       notarizacion: desplegada.notarizacion,

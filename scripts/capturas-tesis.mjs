@@ -1,6 +1,8 @@
 // Toma las capturas de la interfaz y del monitor para la tesis, con Microsoft Edge sin ventana.
-// Requiere la demostración en marcha: nodo, despliegue, repositorio, `npm run demostracion`,
-// interfaz (5173) y monitor (5174). Uso: node scripts/capturas-tesis.mjs
+// Requiere el prototipo en marcha con la obra real y su simulación de control (ver
+// docs/tesis/caso-real-gore-cusco.md): nodo, despliegue con DATOS_OBRAS=datos/obras-gore-cusco.json,
+// repositorio, scripts/caso-real.ts, scripts/demostracion.ts con OBRA_INDICE=1, interfaz (5173) y monitor (5174).
+// Uso: node scripts/capturas-tesis.mjs
 // Las capturas se guardan en docs/tesis/capturas a doble resolución.
 import { spawn } from "node:child_process";
 import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -18,8 +20,9 @@ const PUERTO = 9333;
 const INTERFAZ = "http://127.0.0.1:5173/";
 const MONITOR = "http://127.0.0.1:5174/";
 
-// Cuentas de prueba del nodo local (ver README): 0 administrador, 1 representante, 2 residente,
-// 3 supervisor, 4 órgano de control y 5 una cuenta sin papel.
+// Cuentas de prueba del nodo local (ver README): 0 administrador, 1 a 3 representante, residente y
+// supervisor de la obra real, 4 órgano de control, 5 una cuenta sin papel y 6 a 8 representante,
+// residente y supervisor de la obra de simulación.
 const CUENTA = {
   administrador: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
   representante: "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
@@ -27,6 +30,8 @@ const CUENTA = {
   supervisor: "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
   organo: "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
   sinRol: "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+  representanteSim: "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+  supervisorSim: "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
 };
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -149,21 +154,23 @@ await capturar("04-contrato-firmas-y-constancia", ["#contrato"]);
 await capturar("05-modificaciones-y-tramos", ["#modificaciones .rejilla-datos", ".medidor"]);
 await capturar("06-modificaciones-evaluadas", ["#modificaciones .modificaciones"]);
 
-// 4. Representante: autorización de un adicional en revisión.
-await abrir(INTERFAZ, { cuenta: CUENTA.representante });
+// 4. Obra de simulación: modificaciones observadas y autorización de un adicional en revisión.
+await abrir(INTERFAZ, { cuenta: CUENTA.supervisorSim });
+await capturar("17-simulacion-modificaciones-observadas", ["#modificaciones .rejilla-datos", ".medidor", "#modificaciones .modificaciones"]);
+await abrir(INTERFAZ, { cuenta: CUENTA.representanteSim });
 await capturar("07-representante-autorizacion", [".modificacion-revision"]);
 
 // 5. Órgano de control: tablero, alertas, verificación e historia.
 await abrir(INTERFAZ, { cuenta: CUENTA.organo });
 await esperarQue("document.querySelector('.tabla') && document.querySelector('.alertas')");
 await capturar("08-tablero-de-fiscalizacion", ['[aria-labelledby="titulo-tablero"]']);
-await capturar("09-indicadores-de-alerta", ['[aria-labelledby="titulo-obra-elegida"]']);
+await capturar("18-alertas-obra-real", ['[aria-labelledby="titulo-obra-elegida"]']);
 
 // Se verifica el documento del contrato, copiado con un nombre legible.
 const base = new DatabaseSync(join(RAIZ, "repositorio", "datos", "repositorio.sqlite"), { readOnly: true });
-const { hash } = base.prepare("SELECT hash FROM documentos WHERE tipo = 'contrato' ORDER BY fecha_registro DESC").get();
+const { hash } = base.prepare("SELECT hash FROM documentos WHERE tipo = 'contrato' AND codigo_obra = 'CONVENIO-001-2022-GR-CUSCO'").get();
 base.close();
-const original = join(perfil, "contrato-de-obra.txt");
+const original = join(perfil, "COI.004.2022.pdf");
 copyFileSync(join(RAIZ, "repositorio", "datos", "archivos", hash.slice(2)), original);
 await elegirArchivo(original);
 await evaluar("[...document.querySelectorAll('button')].find((b) => b.textContent.includes('Verificar el documento')).click(), true");
@@ -171,7 +178,7 @@ await esperarQue("document.querySelector('.resultado-verificacion')");
 await espera(500);
 await capturar("10-verificacion-documento-autentico", ['[aria-labelledby="titulo-verificar"]']);
 
-const alterado = join(perfil, "contrato-de-obra-alterado.txt");
+const alterado = join(perfil, "COI.004.2022-alterado.pdf");
 copyFileSync(original, alterado);
 appendFileSync(alterado, " ");
 await elegirArchivo(alterado);
@@ -185,6 +192,14 @@ await capturar("12-historia-de-la-obra", ['[aria-labelledby="titulo-historial"]'
 await evaluar("[...document.querySelectorAll('.filtro')].find((b) => b.textContent.startsWith('Inconsistencias')).click(), true");
 await espera(400);
 await capturar("13-historia-filtrada-inconsistencias", ['[aria-labelledby="titulo-historial"]']);
+// Se elige la obra de simulación para ver sus alertas y su historia filtrada.
+await evaluar("[...document.querySelectorAll('.tabla .boton-texto')].find((b) => b.textContent.includes('SIMULACION')).click(), true");
+await espera(1500);
+await esperarQue("document.querySelector('.alertas') && document.querySelector('.linea-tiempo')");
+await capturar("09-indicadores-de-alerta", ['[aria-labelledby="titulo-obra-elegida"]']);
+await evaluar("[...document.querySelectorAll('.filtro')].find((b) => b.textContent.startsWith('Inconsistencias')).click(), true");
+await espera(400);
+await capturar("19-simulacion-historia-inconsistencias", ['[aria-labelledby="titulo-historial"]']);
 
 // 6. Administrador y cuenta sin permisos.
 await abrir(INTERFAZ, { cuenta: CUENTA.administrador });

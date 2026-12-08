@@ -19,9 +19,23 @@ const despliegue = JSON.parse(
     "utf8",
   ),
 );
-const obra = despliegue.obras[0];
+// Por defecto, la obra de ejemplo. Con OBRA_INDICE=1 y DATOS_OBRAS=datos/obras-gore-cusco.json se ejecuta
+// sobre la obra de simulación, que usa las cuentas 6, 7 y 8 y las cifras del convenio real.
+const indice = Number(process.env.OBRA_INDICE ?? 0);
+const obra = despliegue.obras[indice];
+const datosObras = JSON.parse(
+  readFileSync(
+    fileURLToPath(new URL(`../${process.env.DATOS_OBRAS ?? "datos/obras-ejemplo.json"}`, import.meta.url)),
+    "utf8",
+  ),
+);
+const datosObra = datosObras.obras[indice];
 const { ethers } = await network.create();
-const [, representante, residente, supervisor] = await ethers.getSigners();
+const firmantes = await ethers.getSigners();
+const { representante: cr, residente: cs, supervisor: cv } = datosObra.actores;
+const representante = firmantes[cr.cuenta];
+const residente = firmantes[cs.cuenta];
+const supervisor = firmantes[cv.cuenta];
 const notarizacion = await ethers.getContractAt(
   "NotarizacionObra",
   obra.notarizacion,
@@ -33,7 +47,7 @@ const verificacion = await ethers.getContractAt(
 
 /** Como la interfaz: guarda el documento en el repositorio y devuelve su SHA-256. */
 async function documento(texto: string, tipo: string) {
-  const contenido = Buffer.from(`${texto}\n\nDocumento ficticio de demostración.`);
+  const contenido = Buffer.from(`${texto}\n\nDocumento ficticio de demostración (simulación de control, no es un documento del GORE Cusco).`);
   const hash = calcularHash(contenido);
   const parametros = new URLSearchParams({
     obra: obra.codigo,
@@ -63,13 +77,14 @@ if ((await notarizacion.estado()) !== 0n) {
   );
 }
 
-const montoOriginal = 250_000_000n;
+const montoOriginal = BigInt(datosObra.montoContratado);
+const plazoOriginal = BigInt(datosObra.plazoDias);
 const hashContrato = await documento(
-  `Contrato de obra ${obra.codigo} por S/ 2 500 000.00 y 180 días`,
+  `Contrato de obra ${obra.codigo} por ${montoOriginal} céntimos y ${plazoOriginal} días`,
   "contrato",
 );
 await esperar(
-  notarizacion.connect(residente).registrarContrato(hashContrato, montoOriginal, 180n),
+  notarizacion.connect(residente).registrarContrato(hashContrato, montoOriginal, plazoOriginal),
 );
 for (const firmante of [residente, supervisor, representante]) {
   await esperar(notarizacion.connect(firmante).firmarContrato(hashContrato));
@@ -106,14 +121,14 @@ await adicional(2n, 10n, [0]);
 console.log("Adicional N.° 2 (20 % acumulado) sin autorización del titular: inconsistencia.");
 
 const hashAmpliacion = await documento(
-  "Solicitud de ampliación de plazo por 30 días",
+  `Solicitud de ampliación de plazo por 30 días (plazo total ${plazoOriginal + 30n})`,
   "ampliacion",
 );
 await esperar(
-  verificacion.connect(residente).presentarAmpliacion(hashAmpliacion, 30n, 210n),
+  verificacion.connect(residente).presentarAmpliacion(hashAmpliacion, 30n, plazoOriginal + 30n),
 );
 await esperar(verificacion.connect(supervisor).validarModificacion(3n, hashAmpliacion));
-console.log("Ampliación N.° 3 de 30 días (plazo total 210): válida.");
+console.log(`Ampliación N.° 3 de 30 días (plazo total ${plazoOriginal + 30n}): válida.`);
 
 const hashPendiente = await documento(
   "Expediente del adicional N.° 4: 3 % del monto original",

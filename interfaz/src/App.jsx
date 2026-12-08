@@ -123,7 +123,7 @@ export default function App() {
       </header>
       <div className="franja">
         <p>
-          <strong>Entorno de demostración.</strong> Datos de ejemplo, sin dinero real. Cualquier persona puede elegir un
+          <strong>Entorno de demostración.</strong> Red local, sin dinero real. Cualquier persona puede elegir un
           perfil; en un uso real, cada una entraría con su propia firma digital.
         </p>
       </div>

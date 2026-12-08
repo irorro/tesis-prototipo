@@ -1,0 +1,64 @@
+{
+  "nota": "OBRA CON CIFRAS PUBLICADAS POR EL GORE CUSCO en su Portal de Transparencia (Resoluciones Ejecutivas Regionales 300-2023, 453-2023, 570-2023 y 634-2023 y Contrato COI.004.2022). Los montos y plazos se tomaron de esas resoluciones; las personas y cuentas son de prueba. El Convenio de Inversión N.° 001-2022-GR CUSCO no figura en esas páginas, así que su monto y plazo salen de lo que las resoluciones citan. Las cuentas son índices de las 20 cuentas de prueba de la red local. La segunda obra (SIMULACION-CONVENIO-001-2022) NO es un registro real: reutiliza las cifras del convenio para ejercitar casos que el expediente real no contiene (inconsistencias, ampliaciones y modificaciones en revisión), y se marca como datos de ejemplo.",
+  "organoControl": {
+    "cuenta": 4,
+    "nombre": "Órgano de control (cuenta de prueba)",
+    "cargo": "Auditor del órgano de control institucional"
+  },
+  "obras": [
+    {
+      "codigo": "CONVENIO-001-2022-GR-CUSCO",
+      "descripcion": "Mejoramiento y ampliación del servicio de saneamiento básico en los sectores de Jauchillica, Cerropampa, Pullahuayo, Sipina, Huancoma, Condorpampa, Soromaque, Huacachara y Pucuto de la C.C. de Qhehuincha, distrito de Livitaca, provincia de Chumbivilcas",
+      "entidad": "Gobierno Regional de Cusco",
+      "contratista": "Hudbay Perú S.A.C. (empresa privada financista, Convenio de Inversión N.° 001-2022-GR CUSCO)",
+      "montoContratado": 1484533269,
+      "plazoDias": 440,
+      "fechaSuscripcion": "2022-10-07",
+      "ficticio": false,
+      "actores": {
+        "representante": {
+          "cuenta": 1,
+          "nombre": "Gobierno Regional de Cusco (cuenta de prueba)",
+          "cargo": "Representante de la entidad"
+        },
+        "residente": {
+          "cuenta": 2,
+          "nombre": "Residente de obra (cuenta de prueba)",
+          "cargo": "Residente de obra de la empresa privada"
+        },
+        "supervisor": {
+          "cuenta": 3,
+          "nombre": "Consorcio Supervisor LYH (cuenta de prueba)",
+          "cargo": "Jefe de supervisión de la entidad privada supervisora"
+        }
+      }
+    },
+    {
+      "codigo": "SIMULACION-CONVENIO-001-2022",
+      "descripcion": "Simulación de control con las cifras del Convenio de Inversión N.° 001-2022 (saneamiento básico de Qhehuincha). No es un registro real.",
+      "entidad": "Gobierno Regional de Cusco",
+      "contratista": "Simulación (sin empresa real)",
+      "montoContratado": 1484533269,
+      "plazoDias": 440,
+      "fechaSuscripcion": "2022-10-07",
+      "ficticio": true,
+      "actores": {
+        "representante": {
+          "cuenta": 6,
+          "nombre": "Representante de la simulación",
+          "cargo": "Representante de la entidad"
+        },
+        "residente": {
+          "cuenta": 7,
+          "nombre": "Residente de la simulación",
+          "cargo": "Residente de obra"
+        },
+        "supervisor": {
+          "cuenta": 8,
+          "nombre": "Supervisor de la simulación",
+          "cargo": "Supervisor de obra"
+        }
+      }
+    }
+  ]
+}

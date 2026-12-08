@@ -1,5 +1,5 @@
 // Entorno de un escenario de evaluación (OE5): cada escenario parte del estado inicial, con una red
-// local nueva (bloque 0) y un repositorio documental vacío, y usa la obra de datos/obras-ejemplo.json.
+// local nueva (bloque 0) y un repositorio documental vacío, y usa la primera obra de datos/obras-ejemplo.json (o del archivo indicado en DATOS_OBRAS).
 import type { BaseContract, EventLog } from "ethers";
 import { network } from "hardhat";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -40,7 +40,9 @@ const CUENTA_AJENA = 5;
 export function leerDatos(): DatosEvaluacion {
   return JSON.parse(
     readFileSync(
-      fileURLToPath(new URL("../datos/obras-ejemplo.json", import.meta.url)),
+      fileURLToPath(
+        new URL(`../${process.env.DATOS_OBRAS ?? "datos/obras-ejemplo.json"}`, import.meta.url),
+      ),
       "utf8",
     ),
   );
