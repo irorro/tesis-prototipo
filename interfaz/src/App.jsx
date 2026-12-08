@@ -121,11 +121,13 @@ export default function App() {
           )}
         </div>
       </header>
-      <main className="contenido">
-        <p className="aviso-prototipo">
-          <strong>Entorno de demostración.</strong> Los datos son de ejemplo y no hay dinero real. Cualquier persona
-          puede elegir un perfil; en un uso real, cada persona entraría con su propia firma digital.
+      <div className="franja">
+        <p>
+          <strong>Entorno de demostración.</strong> Datos de ejemplo, sin dinero real. Cualquier persona puede elegir un
+          perfil; en un uso real, cada una entraría con su propia firma digital.
         </p>
+      </div>
+      <main className="contenido">
         {error && (
           <div className="mensaje mensaje-error" role="alert">
             {error}
