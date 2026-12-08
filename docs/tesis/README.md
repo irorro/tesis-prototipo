@@ -2,7 +2,7 @@
 
 Figuras y capturas del prototipo para el documento de la tesis, con un título y una nota propuestos
 en formato APA. Las imágenes no llevan el título dentro: el número, el título y la nota se escriben en
-el documento. La numeración es provisional; ajústenla a la secuencia de figuras de la tesis.
+el documento. La numeración de la tesis está en la tabla «Numeración en la tesis» al final de este archivo.
 
 > **Datos.** Las capturas y las figuras de resultados usan las cifras publicadas por el GORE Cusco en su
 > Portal de Transparencia (Convenio de Inversión N.° 001-2022-GR CUSCO y sus resoluciones ejecutivas
@@ -35,7 +35,7 @@ Las capturas están en `capturas/`, a doble resolución (ancho de 2200 a 3200 p�
 | `16-monitor-de-la-red.png` | Monitor de la red local | Flujo de transacciones por actor, contrato y resultado; cadena de bloques enlazada | RNF05, RNF03 | Demostración o anexos |
 
 | `17-simulacion-modificaciones-observadas.png` | Modificaciones observadas en la obra de simulación | Adicionales que superan el tramo sin autorización y una ampliación, evaluados por las reglas SLA | RF05, RF06, RF08, SLA-03 a SLA-07 | Verificación de modificaciones |
-| `18-alertas-obra-real.png` | Indicadores de alerta de la obra real | Obra del convenio con sus adicionales y deductivos autorizados; sin alertas | RF08, RF11 | Caso real (capítulo IV) |
+| `18-alertas-obra-real.png` | Indicadores de alerta de la obra real | Obra del convenio con sus adicionales y deductivos autorizados; muestra la alerta informativa SLA-04 (16.99 % exige la autorización del titular, que consta) y el estado «Revisar» | RF08, RF11 | Caso real (capítulo IV) |
 | `19-simulacion-historia-inconsistencias.png` | Historia de la obra de simulación filtrada por inconsistencias | Inconsistencias registradas con su regla SLA | RF08, RNF03 | Consulta del órgano de control |
 
 **Nota sugerida para las capturas 01 a 16 y 18:** *Nota.* Captura del prototipo en la red local de prueba
@@ -131,3 +131,46 @@ npx hardhat test > evidencias/pruebas-actuales.txt
 ```bash
 python scripts/figuras-tesis.py evidencias/pruebas-actuales.txt evidencias/evaluacion/<informe>.json
 ```
+
+## Numeración en la tesis
+
+Cada figura del documento de Google lleva un marcador amarillo «PEGAR AQUÍ LA CAPTURA» con el archivo
+que corresponde. Las imágenes no se pudieron insertar desde el repositorio; hay que pegarlas a mano.
+
+| Figura | Archivo | Apartado |
+|---|---|---|
+| 15 | `capturas/14-administrador.png` | 3.3.1 |
+| 16 | `capturas/15-cuenta-sin-permisos.png` | 3.3.1 |
+| 17 | `capturas/01-eleccion-de-perfil.png` | 3.3.1 |
+| 18 | `capturas/04-contrato-firmas-y-constancia.png` | 3.3.2 |
+| 19 | `capturas/10-verificacion-documento-autentico.png` | 3.3.2 |
+| 20 | `capturas/11-verificacion-documento-alterado.png` | 3.3.2 |
+| 21 | `capturas/03-residente-presentar-modificacion.png` | 3.3.3 |
+| 22 | `capturas/07-representante-autorizacion.png` | 3.3.3 |
+| 23 | `capturas/05-modificaciones-y-tramos.png` | 3.3.3 |
+| 24 | `capturas/06-modificaciones-evaluadas.png` | 3.3.3 |
+| 25 | `capturas/02-residente-obra-y-tareas.png` | 3.3.4 |
+| 26 | `capturas/08-tablero-de-fiscalizacion.png` | 3.3.4 |
+| 27 | `capturas/09-indicadores-de-alerta.png` | 3.3.4 |
+| 28 | `capturas/12-historia-de-la-obra.png` | 3.3.4 |
+| 29 | `capturas/19-simulacion-historia-inconsistencias.png` | 3.3.4 |
+| 30 | `capturas/16-monitor-de-la-red.png` | 3.3.4 |
+| 31 | `capturas-entorno/E16-portal-transparencia-documento-normativo-25.png` | 3.3.5 |
+| 32 | `capturas-entorno/E17-portal-transparencia-documento-normativo-2.png` | 3.3.5 |
+| 33 | `capturas-entorno/E14-carpeta-resoluciones-ejecutivas.jpg` | 3.3.5 |
+| 34 | `capturas-entorno/E12-datos-obra-real-gore-cusco.jpg` | 3.3.5 |
+| 35 | `capturas-entorno/E08-script-caso-real.jpg` | 3.3.5 |
+| 36 | `capturas-entorno/E06-sqlite-tabla-documentos.jpg` | 3.3.5 |
+| 37 | `capturas/18-alertas-obra-real.png` | 3.3.5 y 4.3 |
+| 38 | `capturas/17-simulacion-modificaciones-observadas.png` | 3.3.5 y 4.3 |
+| 39 | `capturas-entorno/E10-pruebas-115-aprobadas.jpg` | 4.2 |
+| 40 | `capturas-entorno/E11-informe-evaluacion-16-escenarios.jpg` | 4.2 |
+| 41 | `figuras/figura-gas-por-escenario.png` | 4.2 |
+| 42 | `figuras/figura-cobertura-reglas.png` | 4.2 |
+| 43 | `capturas-entorno/E02-contrato-controlacceso-sol.jpg` | Anexo 4 |
+| 44 | `capturas-entorno/E01-contrato-verificacionobra-sol.jpg` | Anexo 4 |
+| 45 | `capturas-entorno/E03-configuracion-hardhat.jpg` | Anexo 4 |
+| 46 | `capturas-entorno/E04-repositorio-esquema-sqlite.jpg` | Anexo 4 |
+| 47 | `capturas-entorno/E13-integracion-continua.jpg` | Anexo 4 |
+
+Las rutas son relativas a `docs/tesis/`.
