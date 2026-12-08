@@ -4,6 +4,12 @@ Prototipo de tesis de la Universidad Andina del Cusco. Notariza en una blockchai
 vida de un contrato de obra pública del GORE Cusco y verifica sus modificaciones frente a reglas SLA
 derivadas de la Ley N.° 32069. El detalle del proyecto está en [CLAUDE.md](CLAUDE.md).
 
+## VS Code
+
+Al abrir la carpeta, VS Code ofrece instalar las extensiones recomendadas (`.vscode/extensions.json`):
+Solidity de Nomic Foundation, SQLite Viewer, ESLint y Prettier. En *Terminal > Ejecutar tarea…* están
+las tareas para abrir la interfaz o el monitor, detener el prototipo, compilar y ejecutar las pruebas.
+
 ## Requisitos
 
 - Node.js 22.13.0 o superior (versión LTS)

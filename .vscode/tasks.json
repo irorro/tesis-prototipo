@@ -1,0 +1,44 @@
+{
+  // Tareas del prototipo: Terminal > Ejecutar tarea... (o Ctrl+Mayús+P > "Tasks: Run Task").
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Prototipo: abrir interfaz",
+      "type": "shell",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/lanzador/prototipo.ps1 -Accion Abrir",
+      "problemMatcher": []
+    },
+    {
+      "label": "Prototipo: abrir monitor de la red",
+      "type": "shell",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/lanzador/prototipo.ps1 -Accion Monitor",
+      "problemMatcher": []
+    },
+    {
+      "label": "Prototipo: detener",
+      "type": "shell",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/lanzador/prototipo.ps1 -Accion Detener",
+      "problemMatcher": []
+    },
+    {
+      "label": "Contratos: compilar",
+      "type": "shell",
+      "command": "npx hardhat compile",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Contratos: ejecutar las pruebas",
+      "type": "shell",
+      "command": "npx hardhat test",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Evaluación: ejecutar los escenarios",
+      "type": "shell",
+      "command": "npm run evaluar",
+      "problemMatcher": []
+    }
+  ]
+}

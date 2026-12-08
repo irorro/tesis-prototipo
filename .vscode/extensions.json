@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "NomicFoundation.hardhat-solidity",
+    "qwtel.sqlite-viewer",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode"
+  ]
+}

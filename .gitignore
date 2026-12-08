@@ -25,7 +25,9 @@
 # Sistema y editor
 Thumbs.db
 .DS_Store
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
 *.log
 
 # Repositorio documental local e interfaz generada por el script de despliegue
