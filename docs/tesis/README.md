@@ -139,7 +139,7 @@ que corresponde. Las imágenes no se pudieron insertar desde el repositorio; hay
 
 | Figura | Archivo | Apartado |
 |---|---|---|
-| 14 | `figuras/figura-modelo-despliegue.png` (fuente editable: `figuras/figura-modelo-despliegue.svg`) | 3.2.5 |
+| 14 | `figuras/figura-modelo-despliegue.png` (fuente: diapositiva 13 de `figuras/fuentes/Figuras del marco teorico.pptx`) | 3.2.5 |
 | 15 | `capturas/14-administrador.png` | 3.3.1 |
 | 16 | `capturas/15-cuenta-sin-permisos.png` | 3.3.1 |
 | 17 | `capturas/01-eleccion-de-perfil.png` | 3.3.1 |
@@ -174,4 +174,4 @@ que corresponde. Las imágenes no se pudieron insertar desde el repositorio; hay
 | 46 | `capturas-entorno/E04-repositorio-esquema-sqlite.jpg` | Anexo 4 |
 | 47 | `capturas-entorno/E13-integracion-continua.jpg` | Anexo 4 |
 
-Las rutas son relativas a `docs/tesis/`.
+Las rutas son relativas a `docs/tesis/`. Los diagramas (Figuras 13 y 14) se dibujan en el PowerPoint de la carpeta «Figuras del proyecto» y se exportan a PNG; ese archivo es la evidencia de su elaboración y su copia está en `figuras/fuentes/`.
