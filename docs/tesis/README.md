@@ -139,6 +139,7 @@ que corresponde. Las imágenes no se pudieron insertar desde el repositorio; hay
 
 | Figura | Archivo | Apartado |
 |---|---|---|
+| 14 | `figuras/figura-modelo-despliegue.png` (fuente editable: `figuras/figura-modelo-despliegue.svg`) | 3.2.5 |
 | 15 | `capturas/14-administrador.png` | 3.3.1 |
 | 16 | `capturas/15-cuenta-sin-permisos.png` | 3.3.1 |
 | 17 | `capturas/01-eleccion-de-perfil.png` | 3.3.1 |
